@@ -73,6 +73,60 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--gold-i
 .login .code{font-size:28px;letter-spacing:10px;text-align:center;font-variant-numeric:tabular-nums}
 .login .link{background:none;color:var(--ink);text-decoration:underline;min-height:auto;margin-top:14px;text-transform:none;letter-spacing:0;font-weight:600;width:auto;padding:0}
 .out{background:none;border:1px solid #5d6266;color:#c3c4c7;border-radius:4px;font:600 12px var(--sans);padding:4px 10px;cursor:pointer}
+.avail{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin:14px 0 4px}
+.avail-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.avail-top h2{margin:0;font-size:18px;color:var(--ink);text-transform:none;letter-spacing:.2px}
+.avail-top .key{font-size:13px;color:var(--mute);flex:1 1 260px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 10px;border:1px solid var(--line)}
+.key i.p{background:var(--soft);border-color:#e2d3a6}
+.key i.c{background:repeating-linear-gradient(135deg,#dfe3ea 0 4px,#eef0f4 4px 8px);border-color:#c9ced8}
+.btn-gold{font:700 13px var(--sans);text-transform:uppercase;letter-spacing:.5px;border:0;border-radius:6px;min-height:40px;padding:0 16px;background:var(--gold);color:#fff;cursor:pointer}
+.btn-line{font:600 13px var(--sans);border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;min-height:40px;padding:0 14px;cursor:pointer}
+.aday{margin-top:16px}
+.aday h3{margin:0 0 8px}
+.rooms{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.room b{display:block;font-size:14px;margin-bottom:6px}
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sl{position:relative;border:1px solid var(--line);background:#fff;border-radius:4px;min-height:46px;padding:4px 6px;font:600 13px var(--sans);color:var(--ink);cursor:pointer;text-align:center;line-height:1.2;font-variant-numeric:tabular-nums}
+.sl small{display:block;font-weight:500;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl.free:hover{border-color:var(--gold);background:#fffdf6}
+.sl.free small{color:var(--ok)}
+.sl.busy{background:repeating-linear-gradient(135deg,#dfe3ea 0 6px,#eef0f4 6px 12px);border-color:#c9ced8;color:#5d6266}
+.sl.busy small{color:#3a4350;font-weight:700}
+.sl.pend{background:var(--soft);border-color:#e2d3a6}
+.sl.pend small{color:var(--gold-ink)}
+.sl.sel{background:var(--gold);border-color:var(--gold);color:#fff}
+.sl.sel small{color:#fff}
+.sl:disabled{cursor:not-allowed;opacity:.55}
+.sl:focus-visible{outline:3px solid var(--peri);outline-offset:2px}
+.pop{position:absolute;z-index:20;max-width:280px;background:#212934;color:#fff;border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.45;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
+.pop b{font-size:15px;display:block}
+.pop a{color:#f0d58c}
+.pop .st{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#f0d58c}
+.pop .muted{color:#c3c4c7}
+.modal{position:fixed;inset:0;background:rgba(22,28,36,.55);z-index:30;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 12px}
+.modal[hidden]{display:none}
+.sheet{background:#fff;border-radius:8px;border-top:4px solid var(--gold);width:100%;max-width:640px;padding:22px 24px 24px}
+.sheet h2{margin:0 0 4px;font-size:22px;color:var(--ink);text-transform:none;letter-spacing:.2px}
+.sheet .sub{color:var(--mute);font-size:14px;margin:0 0 6px}
+.sheet label.l{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+.sheet input[type=text],.sheet input[type=email],.sheet textarea{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;min-height:44px}
+.sheet textarea{min-height:70px;resize:vertical}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:600 14px var(--sans);border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:8px 12px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rhint{font-size:13px;color:var(--mute);margin-top:6px}
+.sheet .hint{font-weight:400;color:var(--mute);font-size:13px}
+.sl.busy{font-weight:600}
+.rerr{display:none;margin-top:14px;padding:10px 12px;border-left:4px solid var(--err);background:#fbeceb;color:var(--err);font-size:14px}
+.rerr.on{display:block}
+.ractions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center}
+.ractions .go{font:700 13px var(--sans);text-transform:uppercase;letter-spacing:.5px;border:0;border-radius:6px;min-height:46px;padding:0 18px;background:var(--gold);color:#fff;cursor:pointer}
+.ractions .alt{font:600 14px var(--sans);border:1px solid var(--line);border-radius:6px;min-height:46px;padding:0 16px;background:#fff;color:var(--ink);cursor:pointer}
+.ractions .x{margin-left:auto;background:none;border:0;color:var(--mute);font:600 14px var(--sans);cursor:pointer;text-decoration:underline}
+.ractions button:disabled{opacity:.6;cursor:wait}
+@media(max-width:640px){.rooms,.two{grid-template-columns:1fr}}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--err);color:#fff;padding:10px 16px;border-radius:6px;font-size:14px;display:none;z-index:9}
 .toast.on{display:block}
 .toast.good{background:var(--ok)}
@@ -136,12 +190,47 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--gold-i
       <button class="dl" id="csv" type="button">Download CSV</button>
     </div>
   </div>
+  <section class="avail" id="avail">
+    <div class="avail-top">
+      <h2>Room availability</h2>
+      <span class="key">Tap a free slot to reserve it. Tap a booked one for details.<i class="p"></i>Pending<i class="c"></i>Confirmed</span>
+      <button class="btn-line" type="button" id="availToggle" aria-expanded="true">Hide</button>
+      <button class="btn-gold" type="button" id="reserveOpen">+ Reserve time</button>
+    </div>
+    <div id="availBody"></div>
+  </section>
   <main id="list"><p class="empty">Loading bookings…</p></main>
 </div>
 <div class="toast" id="toast" role="alert"></div>
+<div class="pop" id="pop" hidden role="tooltip"></div>
+
+<div class="modal" id="reserve" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rTitle">
+    <h2 id="rTitle">Reserve time</h2>
+    <p class="sub">Book on someone's behalf. It's saved as Confirmed.</p>
+    <div class="two">
+      <div><label class="l" for="rName">Name *</label><input type="text" id="rName" autocomplete="off"></div>
+      <div><label class="l" for="rEmail">Email <span class="hint">optional</span></label><input type="email" id="rEmail" autocomplete="off"></div>
+    </div>
+    <label class="l">Booking</label>
+    <div class="seg" id="rType"><button type="button" data-t="room" aria-pressed="true">Meeting room</button><button type="button" data-t="lounge" aria-pressed="false">Open lounge</button></div>
+    <div id="rRoomBits">
+      <label class="l">Room</label><div class="seg" id="rSpace"></div>
+      <label class="l">Date</label><div class="seg" id="rDate"></div>
+      <label class="l">Time <span class="hint">tap slots next to each other to make it longer</span></label>
+      <div class="sgrid" id="rSlots"></div>
+      <div class="rhint" id="rSlotHint"></div>
+    </div>
+    <label class="l" for="rNotes">Notes <span class="hint">optional</span></label>
+    <textarea id="rNotes"></textarea>
+    <div class="rerr" id="rErr" role="alert"></div>
+    <div class="ractions" id="rActions"></div>
+  </div>
+</div>
 
 <script>
 const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
 /* ===== Settings ===== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbxug0WEMgrWDRF9e8UtvvIZ2DIx2eNdtvJlBTO9vCyJD-_FFOBSP6sDu7BRKgcjgBuR/exec';
 /* ==================== */
@@ -328,6 +417,143 @@ function render() {
   const odd = data.rows.filter(r => isRoom(r) && !r.dateId);
   if (odd.length) html += section('Other (date not recognized)', false, odd, '');
   $('#list').innerHTML = html;
+  renderAvail();
+  if (!$('#reserve').hidden) renderReserve();
+}
+
+/* ----- Availability grid ----- */
+const fmtMin = m => { const h = Math.floor(m / 60); return ((h + 11) % 12 + 1) + ':' + String(m % 60).padStart(2, '0'); };
+const ampmMin = m => fmtMin(m) + (m < 720 ? ' AM' : ' PM');
+const keyOf = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const slotKeysOfRow = r => String(r['Slots']).split(/[,\s]+/).filter(Boolean).map(slotMin).filter(m => m != null).map(keyOf);
+
+// { dateId: { spaceLabel: { '09:00': row } } } for rows that hold a slot
+function occupancy() {
+  const occ = {};
+  data.rows.forEach(r => {
+    if (!['Pending', 'Confirmed'].includes(r['Status']) || !r.dateId || !r['Slots']) return;
+    const d = occ[r.dateId] = occ[r.dateId] || {};
+    const sp = d[r['Space']] = d[r['Space']] || {};
+    slotKeysOfRow(r).forEach(k => { sp[k] = r; });
+  });
+  return occ;
+}
+
+let availOpen = true;
+function renderAvail() {
+  const rooms = (data.spaces || []).filter(s => s.type === 'room');
+  const occ = occupancy(), step = data.slotMinutes || 30;
+  const days = data.dates.slice().sort((a, b) => (b.id === data.today) - (a.id === data.today));
+  $('#availBody').hidden = !availOpen;
+  $('#availToggle').textContent = availOpen ? 'Hide' : 'Show';
+  $('#availToggle').setAttribute('aria-expanded', availOpen);
+  $('#availBody').innerHTML = days.map(d => `<div class="aday"><h3>${esc(d.label)}${d.id === data.today ? ' · Today' : ''}</h3><div class="rooms">` +
+    rooms.map(sp => `<div class="room"><b>${esc(sp.label)}</b><div class="sgrid">` +
+      (data.slots || []).map(k => {
+        const m = slotMin(k), r = ((occ[d.id] || {})[sp.label] || {})[k];
+        const label = fmtMin(m) + '–' + fmtMin(m + step);
+        if (!r) return `<button type="button" class="sl free" data-free="${d.id}|${sp.id}|${k}" aria-label="${esc(ampmMin(m))}, ${esc(sp.label)}, free. Reserve">${label}<small>Free</small></button>`;
+        return `<button type="button" class="sl busy ${r['Status'] === 'Pending' ? 'pend' : ''}" data-busy="${esc(r['ID'])}" aria-label="${esc(ampmMin(m))}, ${esc(sp.label)}, booked by ${esc(r['Name'])}">${label}<small>${esc(r['Name'])}</small></button>`;
+      }).join('') + `</div></div>`).join('') + `</div></div>`).join('');
+}
+
+/* ----- Booking details popup (hover on desktop, tap anywhere) ----- */
+let popFor = null;
+function showPop(btn) {
+  const r = data.rows.find(x => x['ID'] === btn.dataset.busy);
+  if (!r) return;
+  const pop = $('#pop');
+  pop.innerHTML = `<b>${esc(r['Name'])}</b>
+    ${r['Email'] ? `<a href="mailto:${esc(r['Email'])}">${esc(r['Email'])}</a><br>` : '<span class="muted">No email on file</span><br>'}
+    ${esc(r['Space'])} · ${esc(r['Date'])}<br>${esc(r['Start'])} – ${esc(r['End'])}
+    ${r['Accommodation request'] ? `<br><span class="muted">Note: ${esc(r['Accommodation request'])}</span>` : ''}
+    <br><span class="st">${esc(r['Status'])}${r['Checked in'] ? ' · checked in' : ''}</span>
+    ${r['Reviewed by'] ? `<br><span class="muted">${esc(r['Reviewed by'])}</span>` : ''}`;
+  pop.hidden = false;
+  const b = btn.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+  let left = b.left + window.scrollX + b.width / 2 - pw / 2;
+  left = Math.max(8 + window.scrollX, Math.min(left, window.scrollX + document.documentElement.clientWidth - pw - 8));
+  let top = b.top + window.scrollY - ph - 8;
+  if (b.top - ph - 8 < 0) top = b.bottom + window.scrollY + 8;
+  pop.style.left = left + 'px'; pop.style.top = top + 'px';
+  popFor = btn.dataset.busy;
+}
+function hidePop() { $('#pop').hidden = true; popFor = null; }
+const canHover = window.matchMedia('(hover: hover)').matches;
+document.addEventListener('mouseover', e => { if (canHover) { const b = e.target.closest('[data-busy]'); if (b) showPop(b); } });
+document.addEventListener('mouseout', e => { if (canHover && e.target.closest('[data-busy]') && !e.relatedTarget?.closest?.('[data-busy]')) hidePop(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { hidePop(); closeReserve(); } });
+window.addEventListener('scroll', () => { if (!canHover) hidePop(); }, {passive: true});
+
+/* ----- Reserve time (admin) ----- */
+const R = {type: 'room', space: '', date: '', slots: [], saving: false};
+function openReserve(pre) {
+  Object.assign(R, {type: 'room', space: '', date: '', slots: [], saving: false}, pre || {});
+  if (!R.space) R.space = ((data.spaces || []).find(s => s.type === 'room') || {}).id || '';
+  if (!R.date) R.date = (data.dates.find(d => d.id === data.today) || data.dates[0]).id;
+  ['rName', 'rEmail', 'rNotes'].forEach(id => { $('#' + id).value = ''; });
+  $('#rErr').classList.remove('on');
+  $('#reserve').hidden = false; hidePop();
+  renderReserve();
+  setTimeout(() => $('#rName').focus(), 30);
+}
+function closeReserve() { $('#reserve').hidden = true; }
+function renderReserve() {
+  const occ = occupancy(), step = data.slotMinutes || 30;
+  $$('#rType button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === R.type));
+  $('#rRoomBits').hidden = R.type !== 'room';
+  $('#rSpace').innerHTML = (data.spaces || []).filter(s => s.type === 'room')
+    .map(s => `<button type="button" data-rs="${s.id}" aria-pressed="${s.id === R.space}">${esc(s.label)}</button>`).join('');
+  $('#rDate').innerHTML = data.dates.map(d => `<button type="button" data-rd="${d.id}" aria-pressed="${d.id === R.date}">${esc(d.label)}</button>`).join('');
+  const sp = (data.spaces || []).find(s => s.id === R.space) || {};
+  const taken = (occ[R.date] || {})[sp.label] || {};
+  R.slots = R.slots.filter(k => !taken[k]);
+  $('#rSlots').innerHTML = (data.slots || []).map(k => {
+    const m = slotMin(k), label = fmtMin(m) + '–' + fmtMin(m + step), r = taken[k];
+    if (r) return `<button type="button" class="sl busy ${r['Status'] === 'Pending' ? 'pend' : ''}" disabled>${label}<small>${esc(r['Name'])}</small></button>`;
+    return `<button type="button" class="sl ${R.slots.includes(k) ? 'sel' : 'free'}" data-rk="${k}">${label}<small>${R.slots.includes(k) ? 'Selected' : 'Free'}</small></button>`;
+  }).join('');
+  const sorted = R.slots.slice().sort();
+  $('#rSlotHint').textContent = sorted.length
+    ? `${ampmMin(slotMin(sorted[0]))} – ${ampmMin(slotMin(sorted[sorted.length - 1]) + step)} selected`
+    : 'Pick a time.';
+  renderReserveActions();
+}
+function renderReserveActions() {
+  const email = $('#rEmail').value.trim(), hasEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const dis = R.saving ? ' disabled' : '';
+  $('#rActions').innerHTML = (hasEmail
+    ? `<button class="go" data-rsave="1"${dis}>Reserve &amp; email confirmation</button><button class="alt" data-rsave="0"${dis}>Reserve, no email</button>`
+    : `<button class="go" data-rsave="0"${dis}>Reserve</button><span class="rhint">Add an email to send a confirmation.</span>`) +
+    `<button class="x" type="button" data-rclose>Cancel</button>`;
+}
+// Slots must stay back to back: tap next to the selection to extend, tap an end to shrink, tap elsewhere to start over
+function toggleSlot(k) {
+  const all = data.slots, i = all.indexOf(k), sel = R.slots.map(x => all.indexOf(x)).sort((a, b) => a - b);
+  if (!sel.length) R.slots = [k];
+  else if (sel.includes(i)) {
+    if (i === sel[0]) R.slots = sel.slice(1).map(x => all[x]);
+    else if (i === sel[sel.length - 1]) R.slots = sel.slice(0, -1).map(x => all[x]);
+    else R.slots = [k];
+  } else if (i === sel[0] - 1 || i === sel[sel.length - 1] + 1) R.slots = sel.concat(i).sort((a, b) => a - b).map(x => all[x]);
+  else R.slots = [k];
+  renderReserve();
+}
+async function saveReserve(sendEmail) {
+  const name = $('#rName').value.trim(), email = $('#rEmail').value.trim();
+  const err = m => { $('#rErr').textContent = m; $('#rErr').classList.add('on'); };
+  $('#rErr').classList.remove('on');
+  if (!name) return err('Add a name for this booking.');
+  if (R.type === 'room' && !R.slots.length) return err('Pick a time.');
+  R.saving = true; renderReserveActions(); busy++;
+  try {
+    const j = await api({action: 'adminCreate', token: session.token, name, email, intent: R.type,
+      space: R.type === 'room' ? R.space : 'lounge', date: R.type === 'room' ? R.date : '',
+      slots: R.type === 'room' ? R.slots : [], notes: $('#rNotes').value.trim(), sendEmail});
+    busy--; R.saving = false; closeReserve();
+    toast(j.emailed ? 'Reserved. Confirmation emailed.' : (sendEmail ? 'Reserved, but the email didn’t send. Use Resend on the booking.' : 'Reserved.'), j.emailed || !sendEmail);
+    load();
+  } catch (e) { busy--; R.saving = false; renderReserveActions(); err(e.message); load(); }
 }
 
 function downloadCsv() {
@@ -373,6 +599,19 @@ document.addEventListener('click', e => {
     return;
   }
   if (e.target.id === 'csv') { if (data) downloadCsv(); return; }
+  if (e.target.id === 'availToggle') { availOpen = !availOpen; renderAvail(); return; }
+  if (e.target.id === 'reserveOpen') { if (data) openReserve(); return; }
+  const free = e.target.closest('[data-free]');
+  if (free) { const [date, space, k] = free.dataset.free.split('|'); openReserve({type: 'room', date, space, slots: [k]}); return; }
+  const busyBtn = e.target.closest('[data-busy]');
+  if (busyBtn) { if (popFor === busyBtn.dataset.busy && !canHover) hidePop(); else showPop(busyBtn); return; }
+  if (!e.target.closest('#pop')) hidePop();
+  if (e.target.id === 'reserve' || e.target.closest('[data-rclose]')) { closeReserve(); return; }
+  const rt = e.target.closest('#rType [data-t]'); if (rt) { R.type = rt.dataset.t; renderReserve(); return; }
+  const rs = e.target.closest('[data-rs]'); if (rs) { R.space = rs.dataset.rs; R.slots = []; renderReserve(); return; }
+  const rd = e.target.closest('[data-rd]'); if (rd) { R.date = rd.dataset.rd; R.slots = []; renderReserve(); return; }
+  const rk = e.target.closest('[data-rk]'); if (rk) { toggleSlot(rk.dataset.rk); return; }
+  const save = e.target.closest('[data-rsave]'); if (save) { saveReserve(save.dataset.rsave === '1'); return; }
   const opBtn = e.target.closest('[data-op]');
   if (opBtn) {
     const id = opBtn.closest('[data-card]').dataset.card;
@@ -412,6 +651,8 @@ document.addEventListener('click', e => {
     .catch(err => { busy--; row['Checked in'] = before; if (data) render(); toast('Didn’t save: ' + err.message); });
 });
 $('#q').addEventListener('input', () => data && render());
+$('#rEmail').addEventListener('input', () => renderReserveActions());
+['rName', 'rEmail'].forEach(id => $('#' + id).addEventListener('input', () => $('#rErr').classList.remove('on')));
 
 if (session) showApp(); else showLogin();
 setInterval(() => { if (!document.hidden) load(); }, 30000);
