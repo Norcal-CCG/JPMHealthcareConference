@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>JPM Healthcare Conference · Check-in</title>
+<title>JPM Healthcare Conference · Team portal</title>
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f0f0f1;--card:#fff;--ink:#212934;--mute:#5d6266;--line:#c3c4c7;--gold:#b78b20;--gold-ink:#8a6814;--soft:#f7f2e4;--peri:#6787b7;--ok:#2e7d4f;--okbg:#e7f4ec;--err:#b3261e;
@@ -18,7 +18,8 @@ h1 b{color:var(--gold)}
 .sync{margin-left:auto;font-size:13px;color:#c3c4c7}
 .sync.bad{color:#ff9b93}
 .wrap{max-width:1000px;margin:0 auto;padding:16px max(4vw,14px) 60px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.stat.alert b{color:var(--gold-ink)}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px}
 .stat b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
 .stat span{font-size:13px;color:var(--mute)}
@@ -74,6 +75,19 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--gold-i
 .out{background:none;border:1px solid #5d6266;color:#c3c4c7;border-radius:4px;font:600 12px var(--sans);padding:4px 10px;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--err);color:#fff;padding:10px 16px;border-radius:6px;font-size:14px;display:none;z-index:9}
 .toast.on{display:block}
+.toast.good{background:var(--ok)}
+.ops{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ops button{font:600 13px var(--sans);border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:4px;padding:6px 10px;min-height:34px;cursor:pointer}
+.ops button.go{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ops button.warn{color:var(--err);border-color:#e6b4b0}
+.ops button.warn.go{background:var(--err);color:#fff;border-color:var(--err)}
+.ops button:disabled{opacity:.6;cursor:wait}
+.confirm{flex-basis:100%;background:var(--soft);border-radius:4px;padding:8px 10px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.confirm span{flex-basis:100%}
+.reviewed{font-size:12px;color:var(--mute);margin-top:4px}
+.card.off{opacity:.75}
+.badge.declined,.badge.cancelled{background:#f6dcda;color:var(--err)}
+.dl{font:600 14px var(--sans);border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
 @media(max-width:640px){
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .card{grid-template-columns:minmax(0,1fr) auto}
@@ -86,7 +100,7 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--gold-i
 <body>
 <header>
   <div class="top">
-    <h1><b>JPM</b> Healthcare Conference · Check-in</h1>
+    <h1><b>JPM</b> Healthcare Conference · Team portal</h1>
     <span class="me" id="me"></span> <button class="out" id="refresh" hidden>Refresh</button> <button class="out" id="signOut" hidden>Sign out</button>
     <span class="sync" id="sync"></span>
   </div>
@@ -114,9 +128,12 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--gold-i
     <input type="search" id="q" placeholder="Search name, company or email" autocomplete="off" aria-label="Search bookings">
     <div class="chips" id="chips">
       <button data-f="all" aria-pressed="true">All</button>
+      <button data-f="review" aria-pressed="false">Needs review</button>
       <button data-f="room" aria-pressed="false">Meeting rooms</button>
       <button data-f="lounge" aria-pressed="false">Lounge</button>
       <button data-f="waiting" aria-pressed="false">Not checked in</button>
+      <button data-f="off" aria-pressed="false">Declined / cancelled</button>
+      <button class="dl" id="csv" type="button">Download CSV</button>
     </div>
   </div>
   <main id="list"><p class="empty">Loading bookings…</p></main>
@@ -183,11 +200,12 @@ $('#signOut').addEventListener('click', () => { if (session) api({action: 'signO
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const HIDDEN = ['Declined', 'Cancelled'];
+let confirmOp = null; // {id, op} while an action is waiting for its second tap
 let data = null, filter = 'all', busy = 0;
 let armed = false, armTimer = null;
 
-function toast(msg) {
-  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+function toast(msg, good) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on'); t.classList.toggle('good', !!good);
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 5000);
 }
 function sync(msg, bad) { const s = $('#sync'); s.textContent = msg; s.classList.toggle('bad', !!bad); }
@@ -209,70 +227,118 @@ function render() {
   $('#auto').setAttribute('aria-checked', !!data.autoConfirm);
   $('#autoText').textContent = data.autoConfirm
     ? 'On: new requests are confirmed and emailed right away.'
-    : 'Off: new requests come in as Pending for the team to review in the sheet.';
+    : 'Off: new requests come in as Pending for the team to review.';
 
   const isRoom = r => r['Request'] === 'Meeting room' || !!r['Slots'];
   const guests = r => parseInt(r['Guests'], 10) || 0;
-  const active = data.rows.filter(r => !HIDDEN.includes(r['Status']));
+  const isOff = r => HIDDEN.includes(r['Status']);
+  const active = data.rows.filter(r => !isOff(r));
 
   // Stats: today on an event day, otherwise both days together
   const todayDate = data.dates.find(d => d.id === data.today);
-  const statRows = todayDate ? active.filter(r => r['Date'] === todayDate.label) : active;
+  const statRows = todayDate ? active.filter(r => r.dateId === todayDate.id) : active;
   const scope = todayDate ? ' today' : '';
   const inRows = statRows.filter(r => r['Checked in']);
+  const review = active.filter(r => r['Status'] === 'Pending').length;
   $('#stats').innerHTML = [
     [statRows.length, 'Bookings' + scope],
+    [review, 'Needs review', review ? 'alert' : ''],
     [statRows.reduce((a, r) => a + guests(r), 0), 'Guests expected' + scope],
     [inRows.length + ' / ' + statRows.length, 'Parties checked in'],
     [inRows.reduce((a, r) => a + guests(r), 0), 'Guests here']
-  ].map(s => `<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+  ].map(s => `<div class="stat ${s[2] || ''}"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
 
   const q = $('#q').value.trim().toLowerCase();
   const matches = r =>
-    (filter === 'all' || (filter === 'room' && isRoom(r)) || (filter === 'lounge' && !isRoom(r)) || (filter === 'waiting' && !r['Checked in'])) &&
+    (filter === 'off' ? isOff(r) : !isOff(r)) &&
+    (filter === 'all' || filter === 'off' ||
+     (filter === 'review' && r['Status'] === 'Pending') ||
+     (filter === 'room' && isRoom(r)) || (filter === 'lounge' && !isRoom(r)) ||
+     (filter === 'waiting' && !r['Checked in'])) &&
     (!q || [r['First name'], r['Last name'], r['Company'], r['Email']].join(' ').toLowerCase().includes(q));
 
   const n = new Date(), mins = n.getHours() * 60 + n.getMinutes();
   const firstSlot = r => slotMin(String(r['Slots']).split(/[,\s]+/)[0]);
+
+  const opsFor = r => {
+    const st = r['Status'], id = esc(r['ID']);
+    if (confirmOp && confirmOp.id === r['ID']) {
+      const to = esc(r['Email']);
+      const panels = {
+        approve: [`Approve and email the confirmation to ${to}?`, `<button class="go" data-do="Confirmed|1">Approve &amp; email</button><button data-do="Confirmed|0">Approve, no email</button>`],
+        resend: [`Email the confirmation to ${to}${r['Confirmation sent'] ? ' again' : ''}?`, `<button class="go" data-do="Confirmed|1">Send confirmation</button>`],
+        decline: [`Decline this request? The time frees up for others.`, `<button class="warn go" data-do="Declined|1">Decline &amp; email guest</button><button class="warn" data-do="Declined|0">Decline, no email</button>`],
+        cancel: [`Cancel this booking? The time frees up for others.`, `<button class="warn go" data-do="Cancelled|1">Cancel &amp; email guest</button><button class="warn" data-do="Cancelled|0">Cancel, no email</button>`],
+        restore: [`Move this back to Pending? It will hold the time again if it's still free.`, `<button class="go" data-do="Pending|0">Restore to Pending</button>`]
+      };
+      const p = panels[confirmOp.op];
+      return `<div class="ops" data-card="${id}"><div class="confirm"><span>${p[0]}</span>${p[1]}<button data-op="">Back</button></div></div>`;
+    }
+    let b = '';
+    if (st === 'Pending') b = `<button class="go" data-op="approve">Approve</button><button class="warn" data-op="decline">Decline</button>`;
+    else if (st === 'Confirmed') b = `<button data-op="resend">${r['Confirmation sent'] ? 'Resend confirmation' : 'Send confirmation'}</button><button class="warn" data-op="cancel">Cancel booking</button>`;
+    else b = `<button data-op="restore">Restore to Pending</button>`;
+    return `<div class="ops" data-card="${id}">${b}</div>`;
+  };
+
   const card = (r, isToday) => {
     const keys = String(r['Slots']).split(/[,\s]+/).filter(Boolean).map(slotMin);
     const now = isToday && isRoom(r) && keys.length && mins >= keys[0] - 15 && mins < keys[keys.length - 1] + 30;
     const inAt = r['Checked in'] ? (r['Checked in'].split(' ')[1] || '') : '';
     const st = String(r['Status']).toLowerCase();
-    return `<article class="card ${r['Checked in'] ? 'in' : now ? 'now' : ''}">
+    const sent = r['Confirmation sent'] ? ' · confirmation emailed ' + esc(r['Confirmation sent']) : (r['Status'] === 'Confirmed' ? ' · <b>confirmation not emailed yet</b>' : '');
+    return `<article class="card ${isOff(r) ? 'off' : r['Checked in'] ? 'in' : now ? 'now' : ''}">
       <div class="when">${isRoom(r) ? esc(r['Start']) + `<small>to ${esc(r['End'])}</small>` : 'Lounge<small>Drop-in</small>'}</div>
       <div class="who">
         <b>${esc(r['First name'])} ${esc(r['Last name'])}</b> <span class="co">· ${esc(r['Company'])}</span>
-        ${st === 'pending' || st === 'confirmed' ? `<span class="badge ${st}">${esc(r['Status'])}</span>` : ''}
+        <span class="badge ${st}">${esc(r['Status'])}</span>
         ${!r['Checked in'] && now ? '<span class="badge nowb">Now</span>' : ''}
-        <div class="meta">${esc(r['Space'])} · ${guests(r) || '?'} ${guests(r) === 1 ? 'guest' : 'guests'} · <a href="tel:${esc(r['Phone'])}">${esc(r['Phone'])}</a></div>
+        <div class="meta">${esc(r['Space'])} · ${guests(r) || '?'} ${guests(r) === 1 ? 'guest' : 'guests'} · <a href="mailto:${esc(r['Email'])}">${esc(r['Email'])}</a> · <a href="tel:${esc(r['Phone'])}">${esc(r['Phone'])}</a></div>
         ${r['Accommodation request'] ? `<div class="notes">${esc(r['Accommodation request'])}</div>` : ''}
+        <div class="reviewed">RSVP #${esc(r['RSVP #'])}${r['Reviewed by'] ? ' · ' + esc(r['Reviewed by']) : ''}${sent}</div>
+        ${opsFor(r)}
       </div>
-      <div class="act">${r['Checked in']
+      <div class="act">${isOff(r) ? '' : r['Checked in']
         ? `<button class="undo" data-id="${esc(r['ID'])}" data-on="0">Checked in ✓</button><small>at ${esc(fmt24(inAt))} · tap to undo</small>`
         : `<button data-id="${esc(r['ID'])}" data-on="1">Check in</button>`}</div>
     </article>`;
   };
 
-  // Today first (on an event day), then the rest in date order
-  const days = data.dates.slice().sort((a, b) => (b.id === data.today) - (a.id === data.today));
+  // Today first (on an event day), then the rest in date order, then anything with an unrecognized date
+  const days = data.dates.slice().sort((a, b) => (b.id === data.today) - (a.id === data.today))
+    .map(d => ({id: d.id, label: d.label, isToday: d.id === data.today}));
+  if (data.rows.some(r => !r.dateId)) days.push({id: '', label: 'Other (date not recognized)', isToday: false});
+
   $('#list').innerHTML = days.map(d => {
-    const all = active.filter(r => r['Date'] === d.label);
-    const shown = all.filter(matches);
-    const isToday = d.id === data.today;
+    const dayRows = data.rows.filter(r => r.dateId === d.id);
+    const all = dayRows.filter(r => !isOff(r));
+    const shown = dayRows.filter(matches);
     const rooms = shown.filter(isRoom).sort((a, b) => (firstSlot(a) ?? 9999) - (firstSlot(b) ?? 9999));
     const lounge = shown.filter(r => !isRoom(r)).sort((a, b) => (a['Last name'] || '').localeCompare(b['Last name'] || ''));
     const checked = all.filter(r => r['Checked in']).length;
     let body = '';
-    if (rooms.length) body += `<h3>Meeting rooms</h3>` + rooms.map(r => card(r, isToday)).join('');
-    if (lounge.length) body += `<h3>Lounge</h3>` + lounge.map(r => card(r, isToday)).join('');
-    if (!body) body = `<p class="empty">${all.length ? 'No bookings match.' : 'No bookings for this day yet.'}</p>`;
+    if (rooms.length) body += `<h3>Meeting rooms</h3>` + rooms.map(r => card(r, d.isToday)).join('');
+    if (lounge.length) body += `<h3>Lounge</h3>` + lounge.map(r => card(r, d.isToday)).join('');
+    if (!body) body = `<p class="empty">${dayRows.length ? 'Nothing here matches.' : 'No bookings for this day yet.'}</p>`;
     return `<section class="day">
-      <h2 class="dayhead">${esc(d.label)}${isToday ? ' <span class="today">Today</span>' : ''}
+      <h2 class="dayhead">${esc(d.label)}${d.isToday ? ' <span class="today">Today</span>' : ''}
         <small>${all.length} ${all.length === 1 ? 'booking' : 'bookings'} · ${all.reduce((a, r) => a + guests(r), 0)} guests · ${checked} checked in</small></h2>
       ${body}
     </section>`;
   }).join('');
+}
+
+function downloadCsv() {
+  const cols = ['RSVP #', 'Status', 'First name', 'Last name', 'Company', 'Email', 'Phone', 'Request', 'Space', 'Date', 'Start', 'End',
+    'Guests', 'Accommodation request', 'Submitted', 'Confirmation sent', 'Reviewed by', 'Checked in', 'Checked in by'];
+  const cell = v => { const t = String(v == null ? '' : v); return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  const lines = [cols.join(',')].concat(data.rows.map(r => cols.map(c => cell(r[c])).join(',')));
+  const blob = new Blob(['﻿' + lines.join('\r\n')], {type: 'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'JPM-reservations-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 function fmt24(hhmm) {
@@ -302,6 +368,34 @@ document.addEventListener('click', e => {
     api({action: 'setAuto', token: session.token, on})
       .then(j => { busy--; data.autoConfirm = j.autoConfirm; render(); })
       .catch(err => { busy--; if (data) { data.autoConfirm = !on; render(); } toast('Didn’t save: ' + err.message); });
+    return;
+  }
+  if (e.target.id === 'csv') { if (data) downloadCsv(); return; }
+  const opBtn = e.target.closest('[data-op]');
+  if (opBtn) {
+    const id = opBtn.closest('[data-card]').dataset.card;
+    confirmOp = opBtn.dataset.op ? {id, op: opBtn.dataset.op} : null;
+    render(); return;
+  }
+  const doBtn = e.target.closest('[data-do]');
+  if (doBtn) {
+    const id = doBtn.closest('[data-card]').dataset.card;
+    const [status, mail] = doBtn.dataset.do.split('|');
+    const row = data.rows.find(r => r['ID'] === id);
+    doBtn.closest('.ops').querySelectorAll('button').forEach(b => { b.disabled = true; });
+    busy++;
+    api({action: 'setStatus', token: session.token, id, status, email: mail === '1'})
+      .then(j => {
+        busy--; confirmOp = null;
+        row['Status'] = j.status;
+        if (j.confirmationSent) row['Confirmation sent'] = j.confirmationSent;
+        row['Reviewed by'] = j.status + ' by ' + session.email + ' just now';
+        render();
+        toast(({Confirmed: mail === '1' ? 'Approved. Confirmation emailed.' : 'Approved.', Declined: mail === '1' ? 'Declined. Guest emailed.' : 'Declined.',
+          Cancelled: mail === '1' ? 'Cancelled. Guest emailed.' : 'Cancelled.', Pending: 'Restored to Pending.'})[j.status], true);
+        load();
+      })
+      .catch(err => { busy--; confirmOp = null; if (data) render(); toast('Didn’t save: ' + err.message); });
     return;
   }
   const btn = e.target.closest('button[data-id]');
