@@ -18,7 +18,7 @@ h1 b{color:var(--gold)}
 .sync{margin-left:auto;font-size:13px;color:#c3c4c7}
 .sync.bad{color:#ff9b93}
 .wrap{max-width:1000px;margin:0 auto;padding:16px max(4vw,14px) 60px}
-.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .stat.alert b{color:var(--gold-ink)}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px}
 .stat b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -125,7 +125,7 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--gold-i
   <div class="auto"><b>Auto-confirm new requests</b><button class="switch" id="auto" role="switch" aria-checked="false" aria-label="Auto-confirm new requests"></button><span id="autoText"></span></div>
   <div class="stats" id="stats"></div>
   <div class="tools">
-    <input type="search" id="q" placeholder="Search name, company or email" autocomplete="off" aria-label="Search bookings">
+    <input type="search" id="q" placeholder="Search name or email" autocomplete="off" aria-label="Search bookings">
     <div class="chips" id="chips">
       <button data-f="all" aria-pressed="true">All</button>
       <button data-f="review" aria-pressed="false">Needs review</button>
@@ -230,22 +230,21 @@ function render() {
     : 'Off: new requests come in as Pending for the team to review.';
 
   const isRoom = r => r['Request'] === 'Meeting room' || !!r['Slots'];
-  const guests = r => parseInt(r['Guests'], 10) || 0;
   const isOff = r => HIDDEN.includes(r['Status']);
   const active = data.rows.filter(r => !isOff(r));
 
-  // Stats: today on an event day, otherwise both days together
+  // Stats: room bookings today on an event day (otherwise both days); lounge RSVPs cover both days
   const todayDate = data.dates.find(d => d.id === data.today);
-  const statRows = todayDate ? active.filter(r => r.dateId === todayDate.id) : active;
+  const roomRows = active.filter(r => isRoom(r) && (!todayDate || r.dateId === todayDate.id));
+  const loungeRows = active.filter(r => !isRoom(r));
   const scope = todayDate ? ' today' : '';
-  const inRows = statRows.filter(r => r['Checked in']);
   const review = active.filter(r => r['Status'] === 'Pending').length;
+  const here = active.filter(r => r['Checked in']).length;
   $('#stats').innerHTML = [
-    [statRows.length, 'Bookings' + scope],
+    [roomRows.length, 'Room bookings' + scope],
+    [loungeRows.length, 'Lounge RSVPs'],
     [review, 'Needs review', review ? 'alert' : ''],
-    [statRows.reduce((a, r) => a + guests(r), 0), 'Guests expected' + scope],
-    [inRows.length + ' / ' + statRows.length, 'Parties checked in'],
-    [inRows.reduce((a, r) => a + guests(r), 0), 'Guests here']
+    [here + ' / ' + active.length, 'Checked in']
   ].map(s => `<div class="stat ${s[2] || ''}"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
 
   const q = $('#q').value.trim().toLowerCase();
@@ -255,7 +254,7 @@ function render() {
      (filter === 'review' && r['Status'] === 'Pending') ||
      (filter === 'room' && isRoom(r)) || (filter === 'lounge' && !isRoom(r)) ||
      (filter === 'waiting' && !r['Checked in'])) &&
-    (!q || [r['First name'], r['Last name'], r['Company'], r['Email']].join(' ').toLowerCase().includes(q));
+    (!q || [r['Name'], r['Email']].join(' ').toLowerCase().includes(q));
 
   const n = new Date(), mins = n.getHours() * 60 + n.getMinutes();
   const firstSlot = r => slotMin(String(r['Slots']).split(/[,\s]+/)[0]);
@@ -288,12 +287,12 @@ function render() {
     const st = String(r['Status']).toLowerCase();
     const sent = r['Confirmation sent'] ? ' · confirmation emailed ' + esc(r['Confirmation sent']) : (r['Status'] === 'Confirmed' ? ' · <b>confirmation not emailed yet</b>' : '');
     return `<article class="card ${isOff(r) ? 'off' : r['Checked in'] ? 'in' : now ? 'now' : ''}">
-      <div class="when">${isRoom(r) ? esc(r['Start']) + `<small>to ${esc(r['End'])}</small>` : 'Lounge<small>Drop-in</small>'}</div>
+      <div class="when">${isRoom(r) ? esc(r['Start']) + `<small>to ${esc(r['End'])}</small>` : 'Lounge<small>Either day</small>'}</div>
       <div class="who">
-        <b>${esc(r['First name'])} ${esc(r['Last name'])}</b> <span class="co">· ${esc(r['Company'])}</span>
+        <b>${esc(r['Name'])}</b>
         <span class="badge ${st}">${esc(r['Status'])}</span>
         ${!r['Checked in'] && now ? '<span class="badge nowb">Now</span>' : ''}
-        <div class="meta">${esc(r['Space'])} · ${guests(r) || '?'} ${guests(r) === 1 ? 'guest' : 'guests'} · <a href="mailto:${esc(r['Email'])}">${esc(r['Email'])}</a> · <a href="tel:${esc(r['Phone'])}">${esc(r['Phone'])}</a></div>
+        <div class="meta">${esc(isRoom(r) ? r['Space'] : 'Open lounge')} · <a href="mailto:${esc(r['Email'])}">${esc(r['Email'])}</a></div>
         ${r['Accommodation request'] ? `<div class="notes">${esc(r['Accommodation request'])}</div>` : ''}
         <div class="reviewed">RSVP #${esc(r['RSVP #'])}${r['Reviewed by'] ? ' · ' + esc(r['Reviewed by']) : ''}${sent}</div>
         ${opsFor(r)}
@@ -304,33 +303,36 @@ function render() {
     </article>`;
   };
 
-  // Today first (on an event day), then the rest in date order, then anything with an unrecognized date
-  const days = data.dates.slice().sort((a, b) => (b.id === data.today) - (a.id === data.today))
-    .map(d => ({id: d.id, label: d.label, isToday: d.id === data.today}));
-  if (data.rows.some(r => !r.dateId)) days.push({id: '', label: 'Other (date not recognized)', isToday: false});
-
-  $('#list').innerHTML = days.map(d => {
-    const dayRows = data.rows.filter(r => r.dateId === d.id);
+  const byName = (a, b) => (a['Name'] || '').localeCompare(b['Name'] || '');
+  const section = (label, isToday, dayRows, emptyText) => {
     const all = dayRows.filter(r => !isOff(r));
     const shown = dayRows.filter(matches);
-    const rooms = shown.filter(isRoom).sort((a, b) => (firstSlot(a) ?? 9999) - (firstSlot(b) ?? 9999));
-    const lounge = shown.filter(r => !isRoom(r)).sort((a, b) => (a['Last name'] || '').localeCompare(b['Last name'] || ''));
     const checked = all.filter(r => r['Checked in']).length;
-    let body = '';
-    if (rooms.length) body += `<h3>Meeting rooms</h3>` + rooms.map(r => card(r, d.isToday)).join('');
-    if (lounge.length) body += `<h3>Lounge</h3>` + lounge.map(r => card(r, d.isToday)).join('');
-    if (!body) body = `<p class="empty">${dayRows.length ? 'Nothing here matches.' : 'No bookings for this day yet.'}</p>`;
+    const rooms = shown.filter(isRoom).sort((a, b) => (firstSlot(a) ?? 9999) - (firstSlot(b) ?? 9999));
+    const lounge = shown.filter(r => !isRoom(r)).sort(byName);
+    let body = rooms.map(r => card(r, isToday)).join('') + lounge.map(r => card(r, false)).join('');
+    if (!body) body = `<p class="empty">${dayRows.length ? 'Nothing here matches.' : emptyText}</p>`;
     return `<section class="day">
-      <h2 class="dayhead">${esc(d.label)}${d.isToday ? ' <span class="today">Today</span>' : ''}
-        <small>${all.length} ${all.length === 1 ? 'booking' : 'bookings'} · ${all.reduce((a, r) => a + guests(r), 0)} guests · ${checked} checked in</small></h2>
+      <h2 class="dayhead">${esc(label)}${isToday ? ' <span class="today">Today</span>' : ''}
+        <small>${all.length} ${all.length === 1 ? 'booking' : 'bookings'} · ${checked} checked in</small></h2>
       ${body}
     </section>`;
-  }).join('');
+  };
+
+  // Meeting rooms by day (today first on an event day), then the lounge (either day), then anything odd
+  const days = data.dates.slice().sort((a, b) => (b.id === data.today) - (a.id === data.today));
+  let html = '';
+  if (filter !== 'lounge') html += days.map(d => section(d.label + ' · Meeting rooms', d.id === data.today,
+    data.rows.filter(r => isRoom(r) && r.dateId === d.id), 'No room bookings for this day yet.')).join('');
+  if (filter !== 'room') html += section('Open lounge · either day', false, data.rows.filter(r => !isRoom(r)), 'No lounge RSVPs yet.');
+  const odd = data.rows.filter(r => isRoom(r) && !r.dateId);
+  if (odd.length) html += section('Other (date not recognized)', false, odd, '');
+  $('#list').innerHTML = html;
 }
 
 function downloadCsv() {
-  const cols = ['RSVP #', 'Status', 'First name', 'Last name', 'Company', 'Email', 'Phone', 'Request', 'Space', 'Date', 'Start', 'End',
-    'Guests', 'Accommodation request', 'Submitted', 'Confirmation sent', 'Reviewed by', 'Checked in', 'Checked in by'];
+  const cols = ['RSVP #', 'Status', 'Name', 'Email', 'Request', 'Space', 'Date', 'Start', 'End',
+    'Accommodation request', 'Submitted', 'Confirmation sent', 'Reviewed by', 'Checked in', 'Checked in by'];
   const cell = v => { const t = String(v == null ? '' : v); return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
   const lines = [cols.join(',')].concat(data.rows.map(r => cols.map(c => cell(r[c])).join(',')));
   const blob = new Blob(['﻿' + lines.join('\r\n')], {type: 'text/csv;charset=utf-8'});
