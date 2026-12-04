@@ -82,10 +82,12 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--gold-i
 .key i.c{background:repeating-linear-gradient(135deg,#dfe3ea 0 4px,#eef0f4 4px 8px);border-color:#c9ced8}
 .btn-gold{font:700 13px var(--sans);text-transform:uppercase;letter-spacing:.5px;border:0;border-radius:6px;min-height:40px;padding:0 16px;background:var(--gold);color:#fff;cursor:pointer}
 .btn-line{font:600 13px var(--sans);border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;min-height:40px;padding:0 14px;cursor:pointer}
-.aday{margin-top:16px}
-.aday h3{margin:0 0 8px}
-.rooms{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.room b{display:block;font-size:14px;margin-bottom:6px}
+.aday{margin-top:20px}
+.aday + .aday{padding-top:18px;border-top:1px solid var(--line)}
+.aday h3{margin:0 0 10px}
+.rooms{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.room{background:#f7f7f8;border:1px solid #e3e4e6;border-top:3px solid var(--ink);border-radius:6px;padding:12px 12px 14px}
+.room b{display:block;font-size:15px;margin-bottom:10px;color:var(--ink)}
 .sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .sl{position:relative;border:1px solid var(--line);background:#fff;border-radius:4px;min-height:46px;padding:4px 6px;font:600 13px var(--sans);color:var(--ink);cursor:pointer;text-align:center;line-height:1.2;font-variant-numeric:tabular-nums}
 .sl small{display:block;font-weight:500;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -398,6 +400,7 @@ function render() {
   const section = (label, isToday, dayRows, emptyText) => {
     const all = dayRows.filter(r => !isOff(r));
     const shown = dayRows.filter(matches);
+    if (!shown.length && (filter !== 'all' || $('#q').value.trim())) return ''; // filtering: skip empty sections
     const checked = all.filter(r => r['Checked in']).length;
     const rooms = shown.filter(isRoom).sort((a, b) => (firstSlot(a) ?? 9999) - (firstSlot(b) ?? 9999));
     const lounge = shown.filter(r => !isRoom(r)).sort(byName);
@@ -418,7 +421,7 @@ function render() {
   if (filter !== 'room') html += section('Open lounge · either day', false, data.rows.filter(r => !isRoom(r)), 'No lounge RSVPs yet.');
   const odd = data.rows.filter(r => isRoom(r) && !r.dateId);
   if (odd.length) html += section('Other (date not recognized)', false, odd, '');
-  $('#list').innerHTML = html;
+  $('#list').innerHTML = html || '<p class="empty">Nothing matches. Try another filter or search.</p>';
   renderAvail();
   if (!$('#reserve').hidden) renderReserve();
 }
@@ -581,7 +584,12 @@ document.addEventListener('click', e => {
   if (chip) {
     filter = chip.dataset.f;
     document.querySelectorAll('#chips button').forEach(b => b.setAttribute('aria-pressed', b === chip));
-    render(); return;
+    // Put the filtered list front and center: tuck the availability grid away and scroll to the list
+    availOpen = false;
+    render();
+    const top = $('#avail').getBoundingClientRect().top + window.scrollY - $('header').offsetHeight - 12;
+    window.scrollTo({top: Math.max(0, top), behavior: 'smooth'});
+    return;
   }
   if (e.target.closest('#auto')) {
     const on = !data.autoConfirm;
