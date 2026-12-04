@@ -441,9 +441,15 @@ $('#done').addEventListener('click', e => {
 /* ----- iframe auto-height ----- */
 function postHeight() {
   if (parent === window) return;
-  parent.postMessage({type: 'jpm-reserve-height', height: document.documentElement.scrollHeight}, '*');
+  // Measure the content itself. documentElement.scrollHeight can't shrink below the
+  // iframe's current height, which made the embed grow and never come back down.
+  const h = Math.ceil(document.body.getBoundingClientRect().height);
+  if (h === postHeight.last) return;
+  postHeight.last = h;
+  parent.postMessage({type: 'jpm-reserve-height', height: h}, '*');
 }
-new ResizeObserver(postHeight).observe(document.body);
+new ResizeObserver(() => postHeight()).observe(document.body);
+if (document.fonts) document.fonts.ready.then(() => postHeight());
 addEventListener('load', postHeight);
 
 /* ----- Go ----- */
