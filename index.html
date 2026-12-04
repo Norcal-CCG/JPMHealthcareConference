@@ -83,6 +83,7 @@ button:disabled{opacity:.6;cursor:wait}
 .ghost{background:var(--peri);color:#fff}
 .ghost:hover{background:#56739f}
 button:focus-visible{outline:3px solid var(--peri);outline-offset:2px}
+.loungeNote{margin:18px 0 0;padding:12px 14px;background:var(--soft);border-left:4px solid var(--gold);border-radius:4px;font-size:15px;color:var(--ink)}
 .fine{font-size:13px;color:var(--mute);margin:18px 0 0;line-height:1.5}
 .privacy{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;font-size:13px;color:var(--mute);line-height:1.55}
 .privacy summary{cursor:pointer;font:700 13px var(--sans);color:var(--ink);letter-spacing:.3px;min-height:32px;display:flex;align-items:center}
@@ -122,13 +123,13 @@ button:focus-visible{outline:3px solid var(--peri);outline-offset:2px}
       <p class="kicker">Reserve your space at the J.P. Morgan Healthcare Conference</p>
       <h1>Heading to the J.P. Morgan Healthcare Conference?</h1>
       <p>CBRE and Healthpeak are opening a dedicated space for our partners attending the J.P. Morgan Healthcare Conference in San Francisco.</p>
-      <p>We hope you can join us at the MillerKnoll showroom at the historic One Kearny Club. Book a private meeting room, grab a coffee in the lounge, or step out to the roof terrace between sessions. Breakfast, coffee, and Wi-Fi will be on hand all day.</p>
+      <p>We hope you can join us at the MillerKnoll showroom at 23 Geary Street on the 9th floor. Book a private meeting room, grab a coffee in the lounge, or step out to the roof terrace between sessions. Breakfast, coffee, lite bites, and Wi-Fi will be on hand all day.</p>
     </div>
     <dl class="ww">
       <dt>When</dt>
-      <dd>Tuesday and Wednesday, January 12 and 13<br>8 AM to 4 PM</dd>
+      <dd>Tuesday and Wednesday, January 12 and 13<br>8 AM to 4:30 PM</dd>
       <dt>Where</dt>
-      <dd>MillerKnoll showroom<br>23 Geary Street, Suite 900<br>San Francisco, CA 94108</dd>
+      <dd>MillerKnoll showroom<br>23 Geary Street, 9th Floor<br>San Francisco, CA 94108</dd>
     </dl>
   </div>
 </header>
@@ -142,13 +143,8 @@ button:focus-visible{outline:3px solid var(--peri);outline-offset:2px}
     <fieldset>
       <legend>Your details</legend>
       <div class="row">
-        <div class="f" data-f="first"><label class="lbl" for="first">First name <span class="req">*</span></label><input type="text" id="first" autocomplete="given-name"><div class="err">Enter your first name.</div></div>
-        <div class="f" data-f="last"><label class="lbl" for="last">Last name <span class="req">*</span></label><input type="text" id="last" autocomplete="family-name"><div class="err">Enter your last name.</div></div>
-      </div>
-      <div class="f" data-f="company"><label class="lbl" for="company">Company <span class="req">*</span></label><input type="text" id="company" autocomplete="organization"><div class="err">Enter your company.</div></div>
-      <div class="row">
+        <div class="f" data-f="name"><label class="lbl" for="name">Full name <span class="req">*</span></label><input type="text" id="name" autocomplete="name"><div class="err">Enter your full name.</div></div>
         <div class="f" data-f="email"><label class="lbl" for="email">Email <span class="req">*</span> <span class="hint">Your confirmation goes here</span></label><input type="email" id="email" autocomplete="email"><div class="err">Enter a valid email address.</div></div>
-        <div class="f" data-f="phone"><label class="lbl" for="phone">Phone <span class="req">*</span></label><input type="tel" id="phone" autocomplete="tel"><div class="err">Enter a phone number.</div></div>
       </div>
       <div class="hp" aria-hidden="true"><label for="website">Website</label><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
     </fieldset>
@@ -162,13 +158,15 @@ button:focus-visible{outline:3px solid var(--peri);outline-offset:2px}
       <div class="err">Choose one.</div>
     </fieldset>
 
+    <p class="cond loungeNote" id="loungeNote">Great, no date or time needed. Drop in any time Tuesday or Wednesday, 8 AM to 4:30 PM.</p>
+
     <fieldset class="cond" id="spaceBox" data-f="space">
       <legend>Space requested <span class="req">*</span></legend>
       <div class="opts" id="spaceOpts"></div>
       <div class="err">Choose a space.</div>
     </fieldset>
 
-    <fieldset data-f="date">
+    <fieldset class="cond" id="dateBox" data-f="date">
       <legend>Date <span class="req">*</span></legend>
       <div class="opts two" id="dateOpts"></div>
       <div class="err">Choose a date.</div>
@@ -181,12 +179,6 @@ button:focus-visible{outline:3px solid var(--peri);outline-offset:2px}
       <div class="err">Choose at least one time slot.</div>
     </fieldset>
 
-    <div class="f cond" id="guestBox" data-f="guests">
-      <label class="lbl" for="guests">Number of guests <span class="req">*</span> <span class="hint" id="guestHint"></span></label>
-      <input type="number" id="guests" min="1" inputmode="numeric" style="max-width:160px">
-      <div class="err" id="guestErr">Enter the number of guests.</div>
-    </div>
-
     <div class="f">
       <label class="lbl" for="notes">Accommodation request <span class="hint">Optional</span></label>
       <textarea id="notes" maxlength="1000"></textarea>
@@ -197,11 +189,11 @@ button:focus-visible{outline:3px solid var(--peri);outline-offset:2px}
     <div class="actions">
       <button type="submit" class="primary" id="submit">Request my space</button>
     </div>
-    <p class="fine"><span id="fineLead">Submitting this form is a request, not a confirmed booking. We'll confirm your reservation by email within 24 hours.</span> No fee. The $5,000 amenity credit goes to the first 100 RSVPs; terms apply.</p>
+    <p class="fine"><span id="fineLead">Submitting this form is a request, not a confirmed booking. We'll confirm your reservation by email within 24 hours.</span></p>
     <!-- Boilerplate: have Healthpeak/CBRE legal or marketing review before launch -->
     <details class="privacy">
       <summary>Privacy and cookies</summary>
-      <p><strong>How we use your information.</strong> CBRE and Healthpeak use the details you submit (your name, company, email, phone, number of guests and any accommodation request) only to manage your reservation, check you in at the event, and contact you about it. Access is limited to the CBRE and Healthpeak event team. Your information is stored with Google, which runs the booking system for us. We don't sell it, and we keep it only as long as we need it for the event and related follow-up.</p>
+      <p><strong>How we use your information.</strong> CBRE and Healthpeak use the details you submit (your name, email, the room and time you choose, and any accommodation request) only to manage your reservation, check you in at the event, and contact you about it. Access is limited to the CBRE and Healthpeak event team. Your information is stored with Google, which runs the booking system for us. We don't sell it, and we keep it only as long as we need it for the event and related follow-up.</p>
       <p><strong>Cookies.</strong> This form doesn't set cookies or use analytics or tracking. The services that host the form and its fonts may log basic technical data, such as your IP address, to deliver the page.</p>
       <p><strong>Your choices.</strong> To see, correct or delete the information you've given us, email <a href="mailto:zzeitler@healthpeak.com">zzeitler@healthpeak.com</a>. For more, see the <a href="https://healthpeak.com/privacy-policy/" target="_blank" rel="noopener">Healthpeak Privacy Policy</a> and the <a href="https://www.cbre.com/about-us/global-privacy-and-cookie-notice" target="_blank" rel="noopener">CBRE Global Privacy and Cookie Notice</a>.</p>
     </details>
@@ -273,15 +265,12 @@ const takenKeys = () => ((booked[dateId()] || {})[spaceId()] || []);
 function renderSpaces() {
   const it = intent(), list = SPACES.filter(s => s.type === it);
   $('#spaceOpts').innerHTML = list.map(s => `<label class="opt"><input type="radio" name="space" value="${s.id}"${list.length === 1 ? ' checked' : ''}><span>${esc(s.label)}<small>Up to ${s.cap} people</small></span></label>`).join('');
-  $('#spaceBox').classList.toggle('on', !!it);
+  // Lounge needs nothing more: no space, date, time or guest count
+  $('#spaceBox').classList.toggle('on', it === 'room');
+  $('#dateBox').classList.toggle('on', it === 'room');
   $('#slotBox').classList.toggle('on', it === 'room');
-  $('#guestBox').classList.toggle('on', !!it);
-  clearSlots(); updateSlots(); updateGuests(); postHeight();
-}
-function updateGuests() {
-  const s = spaceOf(spaceId());
-  $('#guests').max = s ? s.cap : '';
-  $('#guestHint').textContent = s ? `Up to ${s.cap} for the ${s.label.toLowerCase()}` : 'Choose a space first';
+  $('#loungeNote').classList.toggle('on', it === 'lounge');
+  clearSlots(); updateSlots(); postHeight();
 }
 function clearSlots() { $$('[name=slot]').forEach(b => { b.checked = false; }); }
 
@@ -338,7 +327,7 @@ async function loadAvailability() {
 document.addEventListener('change', e => {
   const n = e.target.name;
   if (n === 'intent') renderSpaces();
-  else if (n === 'space' || n === 'date') { clearSlots(); updateSlots(); updateGuests(); }
+  else if (n === 'space' || n === 'date') { clearSlots(); updateSlots(); }
   else if (n === 'slot') updateSlots();
 });
 
@@ -351,15 +340,13 @@ function check() {
     if (msg) el.querySelector('.err').textContent = msg;
     if (bad && !first) first = el.querySelector('input') || el;
   };
-  ['first','last','company','phone'].forEach(k => set(k, !$('#'+k).value.trim()));
+  set('name', !$('#name').value.trim());
   set('email', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#email').value.trim()));
   set('intent', !intent());
-  set('space', !!intent() && !spaceId());
-  set('date', !dateId());
   const room = intent() === 'room';
+  set('space', room && !spaceId());
+  set('date', room && !dateId());
   set('slots', room && !$('[name=slot]:checked'));
-  const g = +$('#guests').value, s = spaceOf(spaceId());
-  set('guests', !!intent() && (!g || g < 1 || (s && g > s.cap)), !g ? 'Enter the number of guests.' : `The ${s ? s.label.toLowerCase() : 'space'} holds up to ${s ? s.cap : ''}.`);
   if (first) first.focus();
   return !first;
 }
@@ -378,10 +365,9 @@ $('#form').addEventListener('submit', async e => {
   const room = intent() === 'room';
   const slots = room ? $$('[name=slot]:checked').map(b => b.value).sort() : [];
   const payload = {
-    first: $('#first').value.trim(), last: $('#last').value.trim(), company: $('#company').value.trim(),
-    email: $('#email').value.trim(), phone: $('#phone').value.trim(),
-    intent: intent(), space: spaceId(), date: dateId(), slots,
-    guests: $('#guests').value, notes: $('#notes').value.trim(),
+    name: $('#name').value.trim(), email: $('#email').value.trim(),
+    intent: intent(), space: room ? spaceId() : 'lounge', date: room ? dateId() : '', slots,
+    notes: $('#notes').value.trim(),
     website: $('#website').value
   };
 
@@ -412,11 +398,9 @@ $('#form').addEventListener('submit', async e => {
 
 function showDone(p, confirmed) {
   const s = spaceOf(p.space), d = dateOf(p.date);
-  const time = p.slots.length
-    ? `${ampm(toMin(p.slots[0]))} – ${ampm(toMin(p.slots[p.slots.length-1]) + SLOT_MINUTES)}`
-    : 'Drop in any time';
-  const rows = [['Name', p.first + ' ' + p.last], ['Company', p.company], ['Space', s.label], ['Date', d.label], ['Time', time]];
-  if (p.guests) rows.push(['Guests', p.guests]);
+  const rows = p.slots.length
+    ? [['Name', p.name], ['Room', s.label], ['Date', d.label], ['Time', `${ampm(toMin(p.slots[0]))} – ${ampm(toMin(p.slots[p.slots.length-1]) + SLOT_MINUTES)}`]]
+    : [['Name', p.name], ['Space', 'Open lounge'], ['When', 'Drop in any time, Tue or Wed, 8 AM – 4:30 PM']];
   $('#done').innerHTML = (confirmed
     ? `<h2>You're booked.</h2>
     <p>Your confirmation is on its way to <strong>${esc(p.email)}</strong>. The lounge and roof terrace are open all day.</p>`
