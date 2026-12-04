@@ -81,6 +81,11 @@ button:disabled{opacity:.6;cursor:wait}
 .ghost:hover{background:#56739f}
 button:focus-visible{outline:3px solid var(--peri);outline-offset:2px}
 .fine{font-size:13px;color:var(--mute);margin:18px 0 0;line-height:1.5}
+.privacy{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;font-size:13px;color:var(--mute);line-height:1.55}
+.privacy summary{cursor:pointer;font:700 13px var(--sans);color:var(--ink);letter-spacing:.3px;min-height:32px;display:flex;align-items:center}
+.privacy summary:focus-visible{outline:3px solid var(--peri);outline-offset:2px}
+.privacy p{margin:8px 0 0}
+.privacy a{color:var(--ink)}
 @media(max-width:600px){.row,.opts.two{grid-template-columns:1fr}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Thank-you */
@@ -189,7 +194,14 @@ button:focus-visible{outline:3px solid var(--peri);outline-offset:2px}
     <div class="actions">
       <button type="submit" class="primary" id="submit">Request my space</button>
     </div>
-    <p class="fine">Submitting this form is a request, not a confirmed booking. We'll confirm your reservation by email within 24 hours. No fee. The $5,000 amenity credit goes to the first 100 RSVPs; terms apply.</p>
+    <p class="fine"><span id="fineLead">Submitting this form is a request, not a confirmed booking. We'll confirm your reservation by email within 24 hours.</span> No fee. The $5,000 amenity credit goes to the first 100 RSVPs; terms apply.</p>
+    <!-- Boilerplate: have Healthpeak/CBRE legal or marketing review before launch -->
+    <details class="privacy">
+      <summary>Privacy and cookies</summary>
+      <p><strong>How we use your information.</strong> CBRE and Healthpeak use the details you submit (your name, company, email, phone, number of guests and any accommodation request) only to manage your reservation, check you in at the event, and contact you about it. Access is limited to the CBRE and Healthpeak event team. Your information is stored with Google, which runs the booking system for us. We don't sell it, and we keep it only as long as we need it for the event and related follow-up.</p>
+      <p><strong>Cookies.</strong> This form doesn't set cookies or use analytics or tracking. The services that host the form and its fonts may log basic technical data, such as your IP address, to deliver the page.</p>
+      <p><strong>Your choices.</strong> To see, correct or delete the information you've given us, email <a href="mailto:zzeitler@healthpeak.com">zzeitler@healthpeak.com</a>. For more, see the <a href="https://healthpeak.com/privacy-policy/" target="_blank" rel="noopener">Healthpeak Privacy Policy</a> and the <a href="https://www.cbre.com/about-us/global-privacy-and-cookie-notice" target="_blank" rel="noopener">CBRE Global Privacy and Cookie Notice</a>.</p>
+    </details>
   </form>
 
   <section class="card cond" id="done" aria-live="polite" tabindex="-1"></section>
@@ -208,7 +220,7 @@ button:focus-visible{outline:3px solid var(--peri);outline-offset:2px}
 <script>
 {
 /* ===== Settings — keep in sync with Code.gs ===== */
-const API_URL = ''; // paste the Apps Script web app URL (ends in /exec). Blank = preview mode.
+const API_URL = 'https://script.google.com/macros/s/AKfycbxd98AuaDxNjj1RCon4u0eoQHgeuEhIwpGllJuiClb_3FGQLKqxgqhrocJQBbvTj8OnaQ/exec'; // paste the Apps Script web app URL (ends in /exec). Blank = preview mode.
 const DATES = [
   {id:'2027-01-12', label:'Tue, Jan 12'},
   {id:'2027-01-13', label:'Wed, Jan 13'}
@@ -234,9 +246,11 @@ const SLOTS = [];
 for (let m = toMin(FIRST_SLOT); m + SLOT_MINUTES <= toMin(LAST_SLOT_ENDS); m += SLOT_MINUTES) SLOTS.push(toKey(m));
 
 // Preview mode: fake some bookings so the grey-out can be tested
+let sending = false;
 const DEMO = !API_URL;
 let booked = DEMO ? {'2027-01-12': {small: ['09:00','09:30','13:00'], boardroom: ['10:00','10:30']}, '2027-01-13': {small: ['08:00']}} : {};
 let loaded = DEMO;
+let autoConfirm = false; // set by the backend (Settings tab)
 if (DEMO) $('#demo').hidden = false;
 
 /* ----- Render static options ----- */
@@ -300,12 +314,20 @@ function updateSlots() {
   else note.textContent = 'Striped slots are already taken.';
 }
 
+function setMode(auto) {
+  autoConfirm = auto;
+  $('#fineLead').textContent = auto
+    ? 'Your confirmation will arrive by email as soon as you submit.'
+    : "Submitting this form is a request, not a confirmed booking. We'll confirm your reservation by email within 24 hours.";
+  $('#submit').textContent = sending ? 'Sending…' : auto ? 'Reserve my space' : 'Request my space';
+}
+
 async function loadAvailability() {
   if (DEMO) { updateSlots(); return; }
   try {
     const r = await fetch(API_URL + '?action=availability', {cache: 'no-store'});
     const j = await r.json();
-    if (j.ok) { booked = j.booked || {}; loaded = true; }
+    if (j.ok) { booked = j.booked || {}; loaded = true; setMode(!!j.autoConfirm); }
   } catch (e) { /* keep last known state; the server still checks on submit */ }
   updateSlots();
 }
@@ -344,7 +366,6 @@ function showFormError(msg) {
   el.textContent = msg; el.classList.toggle('on', !!msg); postHeight();
 }
 
-let sending = false;
 $('#form').addEventListener('submit', async e => {
   e.preventDefault();
   if (sending) return;
@@ -376,9 +397,9 @@ $('#form').addEventListener('submit', async e => {
   } catch (err) {
     res = {ok: false, error: 'We couldn’t send your request. Please check your connection and try again, or contact Zoë Zeitler below.'};
   }
-  sending = false; btn.disabled = false; btn.textContent = 'Request my space';
+  sending = false; btn.disabled = false; setMode(autoConfirm);
 
-  if (res.ok) return showDone(payload);
+  if (res.ok) return showDone(payload, res.status ? res.status === 'Confirmed' : autoConfirm);
   if (res.code === 'TAKEN' && res.booked) {
     booked = res.booked; updateSlots();
     $('[data-f="slots"]').scrollIntoView({behavior: 'smooth', block: 'center'});
@@ -386,15 +407,18 @@ $('#form').addEventListener('submit', async e => {
   showFormError(res.error || 'Something went wrong. Please try again.');
 });
 
-function showDone(p) {
+function showDone(p, confirmed) {
   const s = spaceOf(p.space), d = dateOf(p.date);
   const time = p.slots.length
     ? `${ampm(toMin(p.slots[0]))} – ${ampm(toMin(p.slots[p.slots.length-1]) + SLOT_MINUTES)}`
     : 'Drop in any time';
   const rows = [['Name', p.first + ' ' + p.last], ['Company', p.company], ['Space', s.label], ['Date', d.label], ['Time', time]];
   if (p.guests) rows.push(['Guests', p.guests]);
-  $('#done').innerHTML = `<h2>Thank you.</h2>
-    <p>We've received your request. Look for a confirmation from us at <strong>${esc(p.email)}</strong> within 24 hours. In the meantime, the lounge and roof terrace are open all day.</p>
+  $('#done').innerHTML = (confirmed
+    ? `<h2>You're booked.</h2>
+    <p>Your confirmation is on its way to <strong>${esc(p.email)}</strong>. The lounge and roof terrace are open all day.</p>`
+    : `<h2>Thank you.</h2>
+    <p>We've received your request. Look for a confirmation from us at <strong>${esc(p.email)}</strong> within 24 hours. In the meantime, the lounge and roof terrace are open all day.</p>`) + `
     <dl>${rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
     <div class="actions"><button type="button" class="ghost" id="again">Make another request</button></div>`;
   $('#form').classList.add('cond'); $('#done').classList.add('on');
