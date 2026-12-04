@@ -140,6 +140,7 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--gold-i
 .ops button:disabled{opacity:.6;cursor:wait}
 .confirm{flex-basis:100%;background:var(--soft);border-radius:4px;padding:8px 10px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .confirm span{flex-basis:100%}
+.blk + .blk{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
 .reviewed{font-size:12px;color:var(--mute);margin-top:4px}
 .card.off{opacity:.75}
 .badge.declined,.badge.cancelled{background:#f6dcda;color:var(--err)}
@@ -219,7 +220,7 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--gold-i
     <div id="rRoomBits">
       <label class="l">Room</label><div class="seg" id="rSpace"></div>
       <label class="l">Date</label><div class="seg" id="rDate"></div>
-      <label class="l">Time <span class="hint">tap slots next to each other to make it longer</span></label>
+      <label class="l">Time <span class="hint">tap as many slots as you need; tap again to remove</span></label>
       <div class="sgrid" id="rSlots"></div>
       <div class="rhint" id="rSlotHint"></div>
     </div>
@@ -380,7 +381,9 @@ function render() {
     const st = String(r['Status']).toLowerCase();
     const sent = r['Confirmation sent'] ? ' · confirmation emailed ' + esc(r['Confirmation sent']) : (r['Status'] === 'Confirmed' ? ' · <b>confirmation not emailed yet</b>' : '');
     return `<article class="card ${isOff(r) ? 'off' : r['Checked in'] ? 'in' : now ? 'now' : ''}">
-      <div class="when">${isRoom(r) ? esc(r['Start']) + `<small>to ${esc(r['End'])}</small>` : 'Lounge<small>Either day</small>'}</div>
+      <div class="when">${!isRoom(r) ? 'Lounge<small>Either day</small>'
+        : (blocks(slotKeysOfRow(r)).map(b => `<div class="blk">${esc(ampmMin(b.s))}<small>to ${esc(ampmMin(b.e))}</small></div>`).join('')
+           || esc(r['Start']) + `<small>to ${esc(r['End'])}</small>`)}</div>
       <div class="who">
         <b>${esc(r['Name'])}</b>
         <span class="badge ${st}">${esc(r['Status'])}</span>
@@ -431,6 +434,16 @@ const fmtMin = m => { const h = Math.floor(m / 60); return ((h + 11) % 12 + 1) +
 const ampmMin = m => fmtMin(m) + (m < 720 ? ' AM' : ' PM');
 const keyOf = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 const slotKeysOfRow = r => String(r['Slots']).split(/[,\s]+/).filter(Boolean).map(slotMin).filter(m => m != null).map(keyOf);
+// Back-to-back slots merged into blocks: [{s: 600, e: 660}, {s: 840, e: 870}]
+function blocks(keys) {
+  const step = (data && data.slotMinutes) || 30, out = [];
+  keys.map(slotMin).sort((a, b) => a - b).forEach(m => {
+    const last = out[out.length - 1];
+    if (last && last.e === m) last.e = m + step; else out.push({s: m, e: m + step});
+  });
+  return out;
+}
+const blocksText = keys => blocks(keys).map(b => ampmMin(b.s) + ' – ' + ampmMin(b.e)).join(', ');
 
 // { dateId: { spaceLabel: { '09:00': row } } } for rows that hold a slot
 function occupancy() {
@@ -470,7 +483,7 @@ function showPop(btn) {
   const pop = $('#pop');
   pop.innerHTML = `<b>${esc(r['Name'])}</b>
     ${r['Email'] ? `<a href="mailto:${esc(r['Email'])}">${esc(r['Email'])}</a><br>` : '<span class="muted">No email on file</span><br>'}
-    ${esc(r['Space'])} · ${esc(r['Date'])}<br>${esc(r['Start'])} – ${esc(r['End'])}
+    ${esc(r['Space'])} · ${esc(r['Date'])}<br>${esc(blocksText(slotKeysOfRow(r)) || (r['Start'] + ' – ' + r['End']))}
     ${r['Accommodation request'] ? `<br><span class="muted">Note: ${esc(r['Accommodation request'])}</span>` : ''}
     <br><span class="st">${esc(r['Status'])}${r['Checked in'] ? ' · checked in' : ''}</span>
     ${r['Reviewed by'] ? `<br><span class="muted">${esc(r['Reviewed by'])}</span>` : ''}`;
@@ -518,10 +531,7 @@ function renderReserve() {
     if (r) return `<button type="button" class="sl busy ${r['Status'] === 'Pending' ? 'pend' : ''}" disabled>${label}<small>${esc(r['Name'])}</small></button>`;
     return `<button type="button" class="sl ${R.slots.includes(k) ? 'sel' : 'free'}" data-rk="${k}">${label}<small>${R.slots.includes(k) ? 'Selected' : 'Free'}</small></button>`;
   }).join('');
-  const sorted = R.slots.slice().sort();
-  $('#rSlotHint').textContent = sorted.length
-    ? `${ampmMin(slotMin(sorted[0]))} – ${ampmMin(slotMin(sorted[sorted.length - 1]) + step)} selected`
-    : 'Pick a time.';
+  $('#rSlotHint').textContent = R.slots.length ? 'Selected: ' + blocksText(R.slots) : 'Pick a time.';
   renderReserveActions();
 }
 function renderReserveActions() {
@@ -532,16 +542,9 @@ function renderReserveActions() {
     : `<button class="go" data-rsave="0"${dis}>Reserve</button><span class="rhint">Add an email to send a confirmation.</span>`) +
     `<button class="x" type="button" data-rclose>Cancel</button>`;
 }
-// Slots must stay back to back: tap next to the selection to extend, tap an end to shrink, tap elsewhere to start over
+// Team bookings can use any mix of slots: tap to add, tap again to remove
 function toggleSlot(k) {
-  const all = data.slots, i = all.indexOf(k), sel = R.slots.map(x => all.indexOf(x)).sort((a, b) => a - b);
-  if (!sel.length) R.slots = [k];
-  else if (sel.includes(i)) {
-    if (i === sel[0]) R.slots = sel.slice(1).map(x => all[x]);
-    else if (i === sel[sel.length - 1]) R.slots = sel.slice(0, -1).map(x => all[x]);
-    else R.slots = [k];
-  } else if (i === sel[0] - 1 || i === sel[sel.length - 1] + 1) R.slots = sel.concat(i).sort((a, b) => a - b).map(x => all[x]);
-  else R.slots = [k];
+  R.slots = R.slots.includes(k) ? R.slots.filter(x => x !== k) : R.slots.concat(k).sort();
   renderReserve();
 }
 async function saveReserve(sendEmail) {
@@ -562,7 +565,8 @@ async function saveReserve(sendEmail) {
 }
 
 function downloadCsv() {
-  const cols = ['RSVP #', 'Status', 'Name', 'Email', 'Request', 'Space', 'Date', 'Start', 'End',
+  data.rows.forEach(r => { r['Times'] = slotKeysOfRow(r).length ? blocksText(slotKeysOfRow(r)) : (r['Request'] === 'Open lounge' ? 'Either day' : ''); });
+  const cols = ['RSVP #', 'Status', 'Name', 'Email', 'Request', 'Space', 'Date', 'Times',
     'Accommodation request', 'Submitted', 'Confirmation sent', 'Reviewed by', 'Checked in', 'Checked in by'];
   const cell = v => { const t = String(v == null ? '' : v); return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
   const lines = [cols.join(',')].concat(data.rows.map(r => cols.map(c => cell(r[c])).join(',')));
