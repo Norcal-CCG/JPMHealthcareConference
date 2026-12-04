@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reserve your space at the J.P. Morgan Healthcare Conference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f0f0f1;--card:#fff;--ink:#212934;--body:#333;--mute:#5d6266;--line:#c3c4c7;--gold:#b78b20;--gold-ink:#8a6814;--peri:#6787b7;--soft:#f7f2e4;--err:#b3261e;
+  --sans:"Cera Pro",Urbanist,system-ui,sans-serif;--serif:"freight-text-pro","Source Serif 4",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--body);font:17px/1.6 var(--serif);letter-spacing:.2px;overflow-x:clip}
+h1,h2,h3{font-family:var(--sans);font-weight:700;margin:0;text-wrap:balance;color:var(--ink);letter-spacing:.3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Hero */
+.hero{background:radial-gradient(120% 90% at 85% 0%,#3c434a 0%,#212934 55%,#161c24 100%);color:#fff;padding:clamp(36px,6vw,72px) max(5vw,16px) clamp(96px,11vw,128px)}
+.hero-in{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:end}
+.lead{border-left:4px solid var(--gold);padding-left:clamp(16px,2.4vw,28px)}
+.kicker{font:700 14px var(--sans);color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin:0 0 12px}
+.hero h1{font-size:clamp(32px,4.8vw,52px);line-height:1.05;color:#fff}
+.hero p{max-width:62ch;margin:16px 0 0;color:rgba(240,246,252,.85)}
+.ww{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:4px;padding:24px;border-top:4px solid var(--gold);margin:0}
+.ww dt{font:700 13px var(--sans);color:var(--gold);text-transform:uppercase;letter-spacing:1px}
+.ww dd{margin:4px 0 16px;color:#fff;font-weight:600}
+.ww dd:last-child{margin-bottom:0}
+@media(max-width:760px){.hero-in{grid-template-columns:1fr}}
+
+/* Form card */
+.wrap{max-width:720px;margin:-72px auto 0;padding:0 max(4vw,12px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;border-top:4px solid var(--gold);padding:clamp(22px,4vw,40px);box-shadow:0 18px 40px -24px rgba(0,0,0,.35)}
+.card h2{font-size:30px;line-height:1.1;color:var(--gold-ink)}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+.demo{background:var(--soft);border:1px dashed var(--gold);border-radius:4px;padding:8px 12px;font-size:14px;margin:14px 0 0}
+fieldset{border:0;padding:0;margin:28px 0 0}
+legend,.lbl{font-family:var(--sans);color:var(--ink);font-weight:700;font-size:15px;padding:0;margin-bottom:8px;display:block}
+.req{color:var(--gold-ink);white-space:nowrap}
+.hint{font-family:var(--serif);font-weight:400;color:var(--mute);font-size:14px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.f{margin-top:18px}
+input[type=text],input[type=email],input[type=tel],input[type=number],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:11px 13px;min-height:46px}
+textarea{min-height:96px;resize:vertical}
+input:focus-visible,textarea:focus-visible,.opt input:focus-visible+span,.slot input:focus-visible+span{outline:3px solid var(--peri);outline-offset:2px}
+.opts{display:grid;gap:10px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{position:relative;display:block;cursor:pointer}
+.opt input,.slot input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.opt span{display:flex;flex-direction:column;justify-content:center;min-height:52px;border:1px solid var(--line);border-radius:4px;padding:10px 14px;background:var(--bg);font-family:var(--sans);font-weight:600;color:var(--ink);transition:border-color .15s,background .15s}
+.opt small{color:var(--mute);font:400 13px var(--serif)}
+.opt input:checked+span{border-color:var(--gold);background:var(--soft);box-shadow:inset 0 0 0 1px var(--gold)}
+
+/* Slots */
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.slot{position:relative}
+.slot span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--line);border-radius:4px;font:600 14px var(--sans);color:var(--ink);white-space:nowrap;background:var(--bg);font-variant-numeric:tabular-nums;line-height:1.2}
+.slot small{font:600 11px var(--sans);text-transform:uppercase;letter-spacing:.6px}
+.slot input:checked+span{background:var(--gold);color:#fff;border-color:var(--gold)}
+.slot input:disabled{cursor:not-allowed}
+.slot input:disabled+span{opacity:.4}
+.slot.taken span{opacity:1;background:repeating-linear-gradient(135deg,#e4e5e7 0 6px,#ecedee 6px 12px);color:var(--mute);text-decoration:line-through}
+.slot.taken small{text-decoration:none}
+.slots.loading{opacity:.5;pointer-events:none}
+.slotnote{font-size:14px;color:var(--mute);margin:10px 0 0;min-height:1em}
+.slotnote.warn{color:var(--err)}
+
+.cond{display:none}.cond.on{display:block}
+.err{color:var(--err);font-size:14px;margin-top:6px;display:none}
+.bad .err{display:block}
+.bad input[type=text],.bad input[type=email],.bad input[type=tel],.bad input[type=number]{border-color:var(--err)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.formerr{display:none;margin-top:20px;padding:12px 14px;border-left:4px solid var(--err);background:#fbeceb;color:var(--err);font-size:15px}
+.formerr.on{display:block}
+.actions{margin-top:32px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+button{font:700 14px var(--sans);text-transform:uppercase;letter-spacing:.6px;min-height:48px;padding:0 29px;border-radius:4px;border:0;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.primary{background:var(--gold);color:#fff}
+.primary:hover:not(:disabled){background:#9f7819}
+.ghost{background:var(--peri);color:#fff}
+.ghost:hover{background:#56739f}
+button:focus-visible{outline:3px solid var(--peri);outline-offset:2px}
+.fine{font-size:13px;color:var(--mute);margin:18px 0 0;line-height:1.5}
+@media(max-width:600px){.row,.opts.two{grid-template-columns:1fr}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Thank-you */
+#done h2{font-size:28px;margin-bottom:8px}
+#done dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:6px 14px;margin:20px 0 0}
+#done dt{color:var(--mute);font-size:14px}
+#done dd{margin:0}
+@media(max-width:480px){#done dl{grid-template-columns:1fr}#done dd{margin-bottom:8px}}
+
+/* Footer */
+.foot{max-width:720px;margin:40px auto 0;padding:0 max(4vw,12px) 56px;text-align:center}
+.foot h3{font-size:24px;color:var(--gold-ink)}
+.contact{margin-top:18px;display:inline-block;text-align:start;border-top:3px solid var(--gold);padding-top:14px;font-size:15px}
+.contact b{font-family:var(--sans);font-size:18px;color:var(--ink)}
+.contact span{color:var(--mute)}
+.contact a{color:inherit}
+.nw{white-space:nowrap}
+
+/* ?bare  -> form only, for pages that already have the headline */
+.bare .hero,.bare .foot{display:none}
+.bare .wrap{margin-top:0;padding:0}
+.bare body{background:transparent}
+</style>
+<script>if(new URLSearchParams(location.search).has('bare'))document.documentElement.classList.add('bare')</script>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="lead">
+      <p class="kicker">Reserve your space at the J.P. Morgan Healthcare Conference</p>
+      <h1>Heading to the J.P. Morgan Healthcare Conference?</h1>
+      <p>CBRE and Healthpeak are opening a dedicated space for our partners attending the J.P. Morgan Healthcare Conference in San Francisco.</p>
+      <p>We hope you can join us at the MillerKnoll showroom at the historic One Kearny Club. Book a private meeting room, grab a coffee in the lounge, or step out to the roof terrace between sessions. Breakfast, coffee, and Wi-Fi will be on hand all day.</p>
+    </div>
+    <dl class="ww">
+      <dt>When</dt>
+      <dd>Tuesday and Wednesday, January 12 and 13<br>8 AM to 4 PM</dd>
+      <dt>Where</dt>
+      <dd>MillerKnoll showroom<br>23 Geary Street, Suite 900<br>San Francisco, CA 94108</dd>
+    </dl>
+  </div>
+</header>
+
+<main class="wrap">
+  <form class="card" id="form" novalidate>
+    <h2>Reserve your space</h2>
+    <p class="note">Fields marked <span class="req">*</span> are required.</p>
+    <p class="demo" id="demo" hidden>Preview mode: not connected to the booking sheet yet. Some slots are shown as booked for testing, and nothing is saved.</p>
+
+    <fieldset>
+      <legend>Your details</legend>
+      <div class="row">
+        <div class="f" data-f="first"><label class="lbl" for="first">First name <span class="req">*</span></label><input type="text" id="first" autocomplete="given-name"><div class="err">Enter your first name.</div></div>
+        <div class="f" data-f="last"><label class="lbl" for="last">Last name <span class="req">*</span></label><input type="text" id="last" autocomplete="family-name"><div class="err">Enter your last name.</div></div>
+      </div>
+      <div class="f" data-f="company"><label class="lbl" for="company">Company <span class="req">*</span></label><input type="text" id="company" autocomplete="organization"><div class="err">Enter your company.</div></div>
+      <div class="row">
+        <div class="f" data-f="email"><label class="lbl" for="email">Email <span class="req">*</span> <span class="hint">Your confirmation goes here</span></label><input type="email" id="email" autocomplete="email"><div class="err">Enter a valid email address.</div></div>
+        <div class="f" data-f="phone"><label class="lbl" for="phone">Phone <span class="req">*</span></label><input type="tel" id="phone" autocomplete="tel"><div class="err">Enter a phone number.</div></div>
+      </div>
+      <div class="hp" aria-hidden="true"><label for="website">Website</label><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
+    </fieldset>
+
+    <fieldset data-f="intent">
+      <legend>I'd like to <span class="req">*</span></legend>
+      <div class="opts two">
+        <label class="opt"><input type="radio" name="intent" value="room"><span>Book a meeting room</span></label>
+        <label class="opt"><input type="radio" name="intent" value="lounge"><span>Join us in the open lounge</span></label>
+      </div>
+      <div class="err">Choose one.</div>
+    </fieldset>
+
+    <fieldset class="cond" id="spaceBox" data-f="space">
+      <legend>Space requested <span class="req">*</span></legend>
+      <div class="opts" id="spaceOpts"></div>
+      <div class="err">Choose a space.</div>
+    </fieldset>
+
+    <fieldset data-f="date">
+      <legend>Date <span class="req">*</span></legend>
+      <div class="opts two" id="dateOpts"></div>
+      <div class="err">Choose a date.</div>
+    </fieldset>
+
+    <fieldset class="cond" id="slotBox" data-f="slots">
+      <legend>Time slots <span class="req">*</span> <span class="hint">Select up to 2 back-to-back 30-minute slots</span></legend>
+      <div class="slots" id="slots"></div>
+      <p class="slotnote" id="slotNote" aria-live="polite"></p>
+      <div class="err">Choose at least one time slot.</div>
+    </fieldset>
+
+    <div class="f cond" id="guestBox" data-f="guests">
+      <label class="lbl" for="guests">Number of guests <span class="req">*</span> <span class="hint" id="guestHint"></span></label>
+      <input type="number" id="guests" min="1" inputmode="numeric" style="max-width:160px">
+      <div class="err" id="guestErr">Enter the number of guests.</div>
+    </div>
+
+    <div class="f">
+      <label class="lbl" for="notes">Accommodation request <span class="hint">Optional</span></label>
+      <textarea id="notes" maxlength="1000"></textarea>
+    </div>
+
+    <div class="formerr" id="formErr" role="alert"></div>
+
+    <div class="actions">
+      <button type="submit" class="primary" id="submit">Request my space</button>
+    </div>
+    <p class="fine">Submitting this form is a request, not a confirmed booking. We'll confirm your reservation by email within 24 hours. No fee. The $5,000 amenity credit goes to the first 100 RSVPs; terms apply.</p>
+  </form>
+
+  <section class="card cond" id="done" aria-live="polite" tabindex="-1"></section>
+</main>
+
+<footer class="foot">
+  <h3>We hope to see you there!</h3>
+  <div class="contact">
+    <b>Zoë Zeitler</b><br>
+    <span>Lab Marketing Lead</span><br>
+    Healthpeak | NYSE: DOC | <a href="https://www.healthpeak.com" target="_blank" rel="noopener">www.healthpeak.com</a><br>
+    <span class="nw">O: 414-367-5641</span> | <span class="nw">M: 626-497-8705</span>
+  </div>
+</footer>
+
+<script>
+{
+/* ===== Settings — keep in sync with Code.gs ===== */
+const API_URL = ''; // paste the Apps Script web app URL (ends in /exec). Blank = preview mode.
+const DATES = [
+  {id:'2027-01-12', label:'Tue, Jan 12'},
+  {id:'2027-01-13', label:'Wed, Jan 13'}
+];
+const SPACES = [
+  {id:'small',     label:'Small meeting room', cap:7,  type:'room'},
+  {id:'boardroom', label:'Boardroom',          cap:16, type:'room'},
+  {id:'lounge',    label:'Lounge',             cap:10, type:'lounge'}
+];
+const FIRST_SLOT = '08:00', LAST_SLOT_ENDS = '16:30', SLOT_MINUTES = 30, MAX_SLOTS = 2;
+const REFRESH_MS = 60000;
+/* ================================================= */
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toMin = k => { const [h,m] = k.split(':').map(Number); return h*60+m; };
+const toKey = m => String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0');
+const clock = m => { const h = Math.floor(m/60); return ((h+11)%12+1) + ':' + String(m%60).padStart(2,'0'); };
+const ampm = m => clock(m) + (m < 720 ? ' AM' : ' PM');
+
+const SLOTS = [];
+for (let m = toMin(FIRST_SLOT); m + SLOT_MINUTES <= toMin(LAST_SLOT_ENDS); m += SLOT_MINUTES) SLOTS.push(toKey(m));
+
+// Preview mode: fake some bookings so the grey-out can be tested
+const DEMO = !API_URL;
+let booked = DEMO ? {'2027-01-12': {small: ['09:00','09:30','13:00'], boardroom: ['10:00','10:30']}, '2027-01-13': {small: ['08:00']}} : {};
+let loaded = DEMO;
+if (DEMO) $('#demo').hidden = false;
+
+/* ----- Render static options ----- */
+$('#dateOpts').innerHTML = DATES.map(d => `<label class="opt"><input type="radio" name="date" value="${d.id}"><span>${esc(d.label)}</span></label>`).join('');
+$('#slots').innerHTML = SLOTS.map(k => {
+  const s = toMin(k), e = s + SLOT_MINUTES;
+  return `<label class="slot"><input type="checkbox" name="slot" value="${k}" aria-label="${ampm(s)} to ${ampm(e)}"><span>${clock(s)}–${clock(e)}<small></small></span></label>`;
+}).join('');
+
+const intent = () => ($('[name=intent]:checked') || {}).value;
+const spaceId = () => ($('[name=space]:checked') || {}).value;
+const dateId = () => ($('[name=date]:checked') || {}).value;
+const spaceOf = id => SPACES.find(s => s.id === id);
+const dateOf = id => DATES.find(d => d.id === id);
+const takenKeys = () => ((booked[dateId()] || {})[spaceId()] || []);
+
+function renderSpaces() {
+  const it = intent(), list = SPACES.filter(s => s.type === it);
+  $('#spaceOpts').innerHTML = list.map(s => `<label class="opt"><input type="radio" name="space" value="${s.id}"${list.length === 1 ? ' checked' : ''}><span>${esc(s.label)}<small>Up to ${s.cap} people</small></span></label>`).join('');
+  $('#spaceBox').classList.toggle('on', !!it);
+  $('#slotBox').classList.toggle('on', it === 'room');
+  $('#guestBox').classList.toggle('on', !!it);
+  clearSlots(); updateSlots(); updateGuests(); postHeight();
+}
+function updateGuests() {
+  const s = spaceOf(spaceId());
+  $('#guests').max = s ? s.cap : '';
+  $('#guestHint').textContent = s ? `Up to ${s.cap} for the ${s.label.toLowerCase()}` : 'Choose a space first';
+}
+function clearSlots() { $$('[name=slot]').forEach(b => { b.checked = false; }); }
+
+function updateSlots() {
+  const ready = !!(dateId() && spaceId() && intent() === 'room');
+  const taken = takenKeys();
+  const boxes = $$('[name=slot]');
+  boxes.forEach(b => {
+    const t = ready && taken.includes(b.value);
+    b.closest('.slot').classList.toggle('taken', t);
+    b.nextElementSibling.querySelector('small').textContent = t ? 'Booked' : '';
+    if (t) b.checked = false;
+  });
+  const on = boxes.map((b, i) => b.checked ? i : -1).filter(i => i >= 0);
+  boxes.forEach((b, i) => {
+    let dis = !ready || taken.includes(b.value);
+    if (!dis && !b.checked) {
+      if (on.length >= MAX_SLOTS) dis = true;
+      else if (on.length === 1) dis = Math.abs(i - on[0]) !== 1;
+    }
+    b.disabled = dis;
+  });
+  $('#slots').classList.toggle('loading', ready && !loaded);
+
+  const note = $('#slotNote');
+  note.classList.remove('warn');
+  const free = SLOTS.length - SLOTS.filter(k => taken.includes(k)).length;
+  if (!dateId() || !spaceId()) note.textContent = 'Choose a space and date to see open times.';
+  else if (!loaded) note.textContent = 'Checking availability…';
+  else if (!free) { note.textContent = 'This room is fully booked that day. Try the other room or date.'; note.classList.add('warn'); }
+  else if (on.length === 1) note.textContent = 'You can add the slot right before or after, or leave it at 30 minutes.';
+  else if (on.length >= MAX_SLOTS) note.textContent = `${ampm(toMin(boxes[on[0]].value))} – ${ampm(toMin(boxes[on[on.length-1]].value) + SLOT_MINUTES)} selected.`;
+  else note.textContent = 'Striped slots are already taken.';
+}
+
+async function loadAvailability() {
+  if (DEMO) { updateSlots(); return; }
+  try {
+    const r = await fetch(API_URL + '?action=availability', {cache: 'no-store'});
+    const j = await r.json();
+    if (j.ok) { booked = j.booked || {}; loaded = true; }
+  } catch (e) { /* keep last known state; the server still checks on submit */ }
+  updateSlots();
+}
+
+document.addEventListener('change', e => {
+  const n = e.target.name;
+  if (n === 'intent') renderSpaces();
+  else if (n === 'space' || n === 'date') { clearSlots(); updateSlots(); updateGuests(); }
+  else if (n === 'slot') updateSlots();
+});
+
+/* ----- Validation & submit ----- */
+function check() {
+  let first = null;
+  const set = (k, bad, msg) => {
+    const el = $(`[data-f="${k}"]`);
+    el.classList.toggle('bad', bad);
+    if (msg) el.querySelector('.err').textContent = msg;
+    if (bad && !first) first = el.querySelector('input') || el;
+  };
+  ['first','last','company','phone'].forEach(k => set(k, !$('#'+k).value.trim()));
+  set('email', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#email').value.trim()));
+  set('intent', !intent());
+  set('space', !!intent() && !spaceId());
+  set('date', !dateId());
+  const room = intent() === 'room';
+  set('slots', room && !$('[name=slot]:checked'));
+  const g = +$('#guests').value, s = spaceOf(spaceId());
+  set('guests', !!intent() && (!g || g < 1 || (s && g > s.cap)), !g ? 'Enter the number of guests.' : `The ${s ? s.label.toLowerCase() : 'space'} holds up to ${s ? s.cap : ''}.`);
+  if (first) first.focus();
+  return !first;
+}
+
+function showFormError(msg) {
+  const el = $('#formErr');
+  el.textContent = msg; el.classList.toggle('on', !!msg); postHeight();
+}
+
+let sending = false;
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (sending) return;
+  showFormError('');
+  if (!check()) return;
+
+  const room = intent() === 'room';
+  const slots = room ? $$('[name=slot]:checked').map(b => b.value).sort() : [];
+  const payload = {
+    first: $('#first').value.trim(), last: $('#last').value.trim(), company: $('#company').value.trim(),
+    email: $('#email').value.trim(), phone: $('#phone').value.trim(),
+    intent: intent(), space: spaceId(), date: dateId(), slots,
+    guests: $('#guests').value, notes: $('#notes').value.trim(),
+    website: $('#website').value
+  };
+
+  sending = true;
+  const btn = $('#submit'); btn.disabled = true; btn.textContent = 'Sending…';
+  let res;
+  try {
+    if (DEMO) {
+      await new Promise(r => setTimeout(r, 700));
+      if (room) { booked[payload.date] = booked[payload.date] || {}; (booked[payload.date][payload.space] = booked[payload.date][payload.space] || []).push(...slots); }
+      res = {ok: true};
+    } else {
+      const r = await fetch(API_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(payload)});
+      res = await r.json();
+    }
+  } catch (err) {
+    res = {ok: false, error: 'We couldn’t send your request. Please check your connection and try again, or contact Zoë Zeitler below.'};
+  }
+  sending = false; btn.disabled = false; btn.textContent = 'Request my space';
+
+  if (res.ok) return showDone(payload);
+  if (res.code === 'TAKEN' && res.booked) {
+    booked = res.booked; updateSlots();
+    $('[data-f="slots"]').scrollIntoView({behavior: 'smooth', block: 'center'});
+  }
+  showFormError(res.error || 'Something went wrong. Please try again.');
+});
+
+function showDone(p) {
+  const s = spaceOf(p.space), d = dateOf(p.date);
+  const time = p.slots.length
+    ? `${ampm(toMin(p.slots[0]))} – ${ampm(toMin(p.slots[p.slots.length-1]) + SLOT_MINUTES)}`
+    : 'Drop in any time';
+  const rows = [['Name', p.first + ' ' + p.last], ['Company', p.company], ['Space', s.label], ['Date', d.label], ['Time', time]];
+  if (p.guests) rows.push(['Guests', p.guests]);
+  $('#done').innerHTML = `<h2>Thank you.</h2>
+    <p>We've received your request. Look for a confirmation from us at <strong>${esc(p.email)}</strong> within 24 hours. In the meantime, the lounge and roof terrace are open all day.</p>
+    <dl>${rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
+    <div class="actions"><button type="button" class="ghost" id="again">Make another request</button></div>`;
+  $('#form').classList.add('cond'); $('#done').classList.add('on');
+  $('#done').focus({preventScroll: true});
+  postHeight();
+  if (parent !== window) parent.postMessage({type: 'jpm-reserve-scroll'}, '*');
+  else $('#done').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+
+$('#done').addEventListener('click', e => {
+  if (e.target.id !== 'again') return;
+  $('#done').classList.remove('on'); $('#form').classList.remove('cond');
+  $('#form').reset(); $$('.bad').forEach(el => el.classList.remove('bad'));
+  renderSpaces(); loadAvailability();
+});
+
+/* ----- iframe auto-height ----- */
+function postHeight() {
+  if (parent === window) return;
+  parent.postMessage({type: 'jpm-reserve-height', height: document.documentElement.scrollHeight}, '*');
+}
+new ResizeObserver(postHeight).observe(document.body);
+addEventListener('load', postHeight);
+
+/* ----- Go ----- */
+renderSpaces();
+loadAvailability();
+setInterval(() => { if (!document.hidden) loadAvailability(); }, REFRESH_MS);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadAvailability(); });
+}
+</script>
+</body>
+</html>
