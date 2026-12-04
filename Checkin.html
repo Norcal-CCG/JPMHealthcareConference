@@ -169,7 +169,7 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--gold-i
   <div id="step2" hidden>
     <h2>Enter your code</h2>
     <p>If <strong id="sentTo"></strong> is on the team list, a code is on its way. It can take a few minutes to arrive, so check spam and quarantine too. The code works for 30 minutes.</p>
-    <form id="codeForm"><input type="text" id="loginCode" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required aria-label="6-digit code" placeholder="••••••"><button type="submit">Sign in</button></form>
+    <form id="codeForm"><input type="text" id="loginCode" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" pattern="[0-9]{6}" required aria-label="6-digit code" placeholder="••••••"><button type="submit">Sign in</button></form>
     <button type="button" class="link" id="restart">Use a different email or send a new code</button>
   </div>
   <p class="msg" id="loginMsg" aria-live="polite"></p>
@@ -284,6 +284,8 @@ $('#codeForm').addEventListener('submit', async e => {
   btn.disabled = false;
 });
 $('#restart').addEventListener('click', () => showLogin());
+// Keep only digits, so a pasted code with spaces still works
+$('#loginCode').addEventListener('input', e => { const v = e.target.value.replace(/\D/g, '').slice(0, 6); if (v !== e.target.value) e.target.value = v; });
 $('#refresh').addEventListener('click', () => { sync('Refreshing…'); load(); });
 $('#signOut').addEventListener('click', () => { if (session) api({action: 'signOut', token: session.token}).catch(() => {}); signOutLocal(); });
 
