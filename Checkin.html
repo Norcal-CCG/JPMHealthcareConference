@@ -416,14 +416,12 @@ function render() {
     </section>`;
   };
 
-  // Meeting rooms by day (today first on an event day), then the lounge (either day), then anything odd
+  // Meeting rooms by day (today first on an event day), then the lounge (either day)
   const days = data.dates.slice().sort((a, b) => (b.id === data.today) - (a.id === data.today));
   let html = '';
   if (filter !== 'lounge') html += days.map(d => section(d.label + ' · Meeting rooms', d.id === data.today,
     data.rows.filter(r => isRoom(r) && r.dateId === d.id), 'No room bookings for this day yet.')).join('');
   if (filter !== 'room') html += section('Open lounge · either day', false, data.rows.filter(r => !isRoom(r)), 'No lounge RSVPs yet.');
-  const odd = data.rows.filter(r => isRoom(r) && !r.dateId);
-  if (odd.length) html += section('Other (date not recognized)', false, odd, '');
   $('#list').innerHTML = html || '<p class="empty">Nothing matches. Try another filter or search.</p>';
   renderAvail();
   if (!$('#reserve').hidden) renderReserve();
