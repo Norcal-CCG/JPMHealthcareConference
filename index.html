@@ -16,7 +16,10 @@ h1,h2,h3{font-family:var(--sans);font-weight:700;margin:0;text-wrap:balance;colo
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Hero */
-.hero{background:radial-gradient(120% 90% at 85% 0%,#3c434a 0%,#212934 55%,#161c24 100%);color:#fff;padding:clamp(36px,6vw,72px) max(5vw,16px) clamp(96px,11vw,128px)}
+.hero{--hero-img:url("https://healthpeakbayarea.com/wp-content/uploads/2026/12/smAdobeStock_123791125-scaled.jpg");
+  background:linear-gradient(90deg,rgba(22,28,36,.92) 0%,rgba(33,41,52,.78) 50%,rgba(33,41,52,.45) 100%),var(--hero-img) center/cover no-repeat,#212934;
+  color:#fff;padding:clamp(56px,9vw,120px) max(5vw,16px) clamp(110px,12vw,150px)}
+@media(max-width:760px){.hero{background:linear-gradient(180deg,rgba(22,28,36,.85),rgba(22,28,36,.92)),var(--hero-img) center/cover no-repeat,#212934}}
 .hero-in{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:end}
 .lead{border-left:4px solid var(--gold);padding-left:clamp(16px,2.4vw,28px)}
 .kicker{font:700 14px var(--sans);color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin:0 0 12px}
