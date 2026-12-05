@@ -321,7 +321,7 @@ function render() {
   $('#auto').setAttribute('aria-checked', !!data.autoConfirm);
   $('#autoText').textContent = data.autoConfirm
     ? 'On: new requests are confirmed and emailed right away.'
-    : 'Off: new requests come in as Pending for the team to review.';
+    : 'Off: room requests come in as Pending for review.' + (data.autoConfirmLounge ? ' Lounge RSVPs are always confirmed right away.' : '');
 
   const isRoom = r => r['Request'] === 'Meeting room' || !!r['Slots'];
   const isOff = r => HIDDEN.includes(r['Status']);
