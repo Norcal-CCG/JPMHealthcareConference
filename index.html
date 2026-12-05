@@ -50,8 +50,30 @@ input:focus-visible,textarea:focus-visible,.opt input:focus-visible+span,.slot i
 .opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .opt{position:relative;display:block;cursor:pointer}
 .opt input,.slot input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-.opt span{display:flex;flex-direction:column;justify-content:center;min-height:52px;border:1px solid var(--line);border-radius:4px;padding:10px 14px;background:var(--bg);font-family:var(--sans);font-weight:600;color:var(--ink);transition:border-color .15s,background .15s}
+.opt > span{display:flex;flex-direction:column;justify-content:center;min-height:52px;border:1px solid var(--line);border-radius:4px;padding:10px 14px;background:var(--bg);font-family:var(--sans);font-weight:600;color:var(--ink);transition:border-color .15s,background .15s}
 .opt small{color:var(--mute);font:400 13px var(--serif)}
+/* Option cards with a photo: thumbnail on the left, text on the right */
+.opt > span.pic{flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding:8px 14px 8px 8px}
+.opt .txt{display:flex;flex-direction:column}
+.thumb{position:relative;z-index:2;flex:none;width:96px;height:68px;padding:0;border:0;border-radius:4px;overflow:hidden;cursor:zoom-in;background:#dfe1e4}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .2s}
+.thumb:hover img{transform:scale(1.06)}
+.thumb::after{content:"View";position:absolute;left:4px;bottom:4px;background:rgba(33,41,52,.8);color:#fff;font:700 10px var(--sans);letter-spacing:.6px;text-transform:uppercase;padding:2px 6px;border-radius:3px}
+.thumb:focus-visible{outline:3px solid var(--peri);outline-offset:2px}
+/* Lightbox: covers the whole form and opens next to the photo that was clicked,
+   because inside a tall iframe a fixed, centered box could land off screen */
+.lb{position:absolute;left:0;top:0;width:100%;z-index:50;background:rgba(22,28,36,.82)}
+.lb[hidden]{display:none}
+.lb-box{position:absolute;left:50%;transform:translateX(-50%);width:min(920px,calc(100% - 24px));background:#111;border-radius:8px;overflow:hidden;box-shadow:0 20px 60px -20px rgba(0,0,0,.6)}
+.lb-box img{display:block;width:100%;max-height:72vh;object-fit:contain;background:#111}
+.lb-cap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 16px;background:#212934;color:#fff;font:600 15px var(--sans)}
+.lb-cap small{color:#c3c4c7;font:400 14px var(--serif);margin-left:4px}
+.lb-cap .sp{flex:1}
+.lb-cap #lbCap{min-width:0}
+@media(max-width:480px){.lb-cap{padding:10px 12px}.lb button{padding:0 10px}.lb-cap .sp{display:none}.lb-cap #lbCap{flex-basis:100%}}
+.lb button{font:700 13px var(--sans);border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:4px;min-height:40px;min-width:40px;padding:0 12px;cursor:pointer}
+.lb button:hover{background:rgba(255,255,255,.12)}
+.lb button:focus-visible{outline:3px solid var(--peri);outline-offset:2px}
 .opt input:checked+span{border-color:var(--gold);background:var(--soft);box-shadow:inset 0 0 0 1px var(--gold)}
 
 /* Slots */
@@ -152,8 +174,8 @@ button:focus-visible{outline:3px solid var(--peri);outline-offset:2px}
     <fieldset data-f="intent">
       <legend>I'd like to <span class="req">*</span></legend>
       <div class="opts two">
-        <label class="opt"><input type="radio" name="intent" value="room"><span>Book a meeting room</span></label>
-        <label class="opt"><input type="radio" name="intent" value="lounge"><span>Join us in the open lounge</span></label>
+        <label class="opt"><input type="radio" name="intent" value="room"><span class="pic"><button type="button" class="thumb" data-lb="small" aria-label="View photos of the meeting rooms"><img src="https://healthpeakbayarea.com/wp-content/uploads/2026/12/Conference-room.png" alt="" loading="lazy"></button><span class="txt">Book a meeting room</span></span></label>
+        <label class="opt"><input type="radio" name="intent" value="lounge"><span class="pic"><button type="button" class="thumb" data-lb="lounge" aria-label="View photo of the open lounge"><img src="https://healthpeakbayarea.com/wp-content/uploads/2026/12/open-lounge.png" alt="" loading="lazy"></button><span class="txt">Join us in the open lounge</span></span></label>
       </div>
       <div class="err">Choose one.</div>
     </fieldset>
@@ -202,6 +224,16 @@ button:focus-visible{outline:3px solid var(--peri);outline-offset:2px}
   <section class="card cond" id="done" aria-live="polite" tabindex="-1"></section>
 </main>
 
+<div class="lb" id="lb" hidden>
+  <div class="lb-box" id="lbBox" role="dialog" aria-modal="true" aria-label="Room photo">
+    <img id="lbImg" alt="">
+    <div class="lb-cap"><span id="lbCap"></span><span class="sp"></span>
+      <button type="button" id="lbPrev" aria-label="Previous photo">‹</button>
+      <button type="button" id="lbNext" aria-label="Next photo">›</button>
+      <button type="button" id="lbClose">Close</button></div>
+  </div>
+</div>
+
 <footer class="foot">
   <h3>We hope to see you there!</h3>
   <div class="contact">
@@ -222,9 +254,9 @@ const DATES = [
   {id:'2027-01-13', label:'Wed, Jan 13'}
 ];
 const SPACES = [
-  {id:'small',     label:'Small meeting room', cap:7,  type:'room'},
-  {id:'boardroom', label:'Boardroom',          cap:16, type:'room'},
-  {id:'lounge',    label:'Lounge',             cap:10, type:'lounge'}
+  {id:'small',     label:'Small meeting room', cap:7,  type:'room',   img:'https://healthpeakbayarea.com/wp-content/uploads/2026/12/Private-room.png'},
+  {id:'boardroom', label:'Boardroom',          cap:16, type:'room',   img:'https://healthpeakbayarea.com/wp-content/uploads/2026/12/Conference-room.png'},
+  {id:'lounge',    label:'Open lounge',        cap:10, type:'lounge', img:'https://healthpeakbayarea.com/wp-content/uploads/2026/12/open-lounge.png'}
 ];
 const FIRST_SLOT = '08:00', LAST_SLOT_ENDS = '16:30', SLOT_MINUTES = 30, MAX_SLOTS = 2;
 const REFRESH_MS = 60000;
@@ -266,7 +298,9 @@ const takenKeys = () => ((booked[dateId()] || {})[spaceId()] || []);
 
 function renderSpaces() {
   const it = intent(), list = SPACES.filter(s => s.type === it);
-  $('#spaceOpts').innerHTML = list.map(s => `<label class="opt"><input type="radio" name="space" value="${s.id}"${list.length === 1 ? ' checked' : ''}><span>${esc(s.label)}<small>Up to ${s.cap} people</small></span></label>`).join('');
+  $('#spaceOpts').innerHTML = list.map(s => `<label class="opt"><input type="radio" name="space" value="${s.id}"${list.length === 1 ? ' checked' : ''}><span class="pic">` +
+    `<button type="button" class="thumb" data-lb="${s.id}" aria-label="View photo of the ${esc(s.label.toLowerCase())}"><img src="${s.img}" alt="" loading="lazy"></button>` +
+    `<span class="txt">${esc(s.label)}<small>Up to ${s.cap} people</small></span></span></label>`).join('');
   // Lounge needs nothing more: no space, date, time or guest count
   $('#spaceBox').classList.toggle('on', it === 'room');
   $('#dateBox').classList.toggle('on', it === 'room');
@@ -424,6 +458,49 @@ $('#done').addEventListener('click', e => {
   $('#form').reset(); $$('.bad').forEach(el => el.classList.remove('bad'));
   renderSpaces(); loadAvailability();
 });
+
+/* ----- Photo lightbox ----- */
+let lbIndex = 0, lbOpener = null;
+function openLightbox(id, opener) {
+  lbIndex = Math.max(0, SPACES.findIndex(s => s.id === id));
+  lbOpener = opener;
+  const lb = $('#lb');
+  lb.hidden = false;
+  lb.style.height = document.documentElement.scrollHeight + 'px';
+  // Put the photo just above the thumbnail that was clicked, so it opens where the person is looking
+  const top = opener.getBoundingClientRect().top + window.scrollY;
+  showLightbox();
+  const box = $('#lbBox');
+  box.style.top = Math.max(12, Math.min(top - 140, document.documentElement.scrollHeight - box.offsetHeight - 12)) + 'px';
+  box.scrollIntoView({block: 'center', behavior: 'smooth'});
+  $('#lbClose').focus({preventScroll: true});
+}
+function showLightbox() {
+  const s = SPACES[lbIndex];
+  $('#lbImg').src = s.img;
+  $('#lbImg').alt = 'Photo of the ' + s.label.toLowerCase();
+  $('#lbCap').innerHTML = esc(s.label) + (s.type === 'room' ? `<small>Up to ${s.cap} people</small>` : '<small>Drop in any time</small>');
+}
+function stepLightbox(d) { lbIndex = (lbIndex + d + SPACES.length) % SPACES.length; showLightbox(); }
+function closeLightbox() {
+  if ($('#lb').hidden) return;
+  $('#lb').hidden = true;
+  if (lbOpener) lbOpener.focus({preventScroll: true});
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('.thumb');
+  if (t) { e.preventDefault(); e.stopPropagation(); openLightbox(t.dataset.lb, t); return; }
+  if (e.target.id === 'lbPrev') return stepLightbox(-1);
+  if (e.target.id === 'lbNext') return stepLightbox(1);
+  if (e.target.id === 'lbClose' || e.target.id === 'lb') closeLightbox();
+}, true);
+document.addEventListener('keydown', e => {
+  if ($('#lb').hidden) return;
+  if (e.key === 'Escape') closeLightbox();
+  else if (e.key === 'ArrowLeft') stepLightbox(-1);
+  else if (e.key === 'ArrowRight') stepLightbox(1);
+});
+$('#lbImg').addEventListener('load', () => { postHeight(); });
 
 /* ----- iframe auto-height ----- */
 function postHeight() {
