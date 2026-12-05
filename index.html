@@ -247,6 +247,7 @@ const DEMO = !API_URL;
 let booked = DEMO ? {'2027-01-12': {small: ['09:00','09:30','13:00'], boardroom: ['10:00','10:30']}, '2027-01-13': {small: ['08:00']}} : {};
 let loaded = DEMO;
 let autoConfirm = false; // set by the backend (Settings tab)
+let autoLounge = true;   // lounge RSVPs are confirmed right away
 if (DEMO) $('#demo').hidden = false;
 
 /* ----- Render static options ----- */
@@ -309,6 +310,7 @@ function updateSlots() {
 
 function setMode(auto) {
   autoConfirm = auto;
+  auto = auto || (autoLounge && intent() === 'lounge'); // copy follows what this person chose
   $('#fineLead').textContent = auto
     ? 'Your confirmation will arrive by email as soon as you submit.'
     : "Submitting this form is a request, not a confirmed booking. We'll confirm your reservation by email within 24 hours.";
@@ -320,14 +322,14 @@ async function loadAvailability() {
   try {
     const r = await fetch(API_URL + '?action=availability', {cache: 'no-store'});
     const j = await r.json();
-    if (j.ok) { booked = j.booked || {}; loaded = true; setMode(!!j.autoConfirm); }
+    if (j.ok) { booked = j.booked || {}; loaded = true; if ('autoConfirmLounge' in j) autoLounge = !!j.autoConfirmLounge; setMode(!!j.autoConfirm); }
   } catch (e) { /* keep last known state; the server still checks on submit */ }
   updateSlots();
 }
 
 document.addEventListener('change', e => {
   const n = e.target.name;
-  if (n === 'intent') renderSpaces();
+  if (n === 'intent') { renderSpaces(); setMode(autoConfirm); }
   else if (n === 'space' || n === 'date') { clearSlots(); updateSlots(); }
   else if (n === 'slot') updateSlots();
 });
@@ -403,7 +405,7 @@ function showDone(p, confirmed) {
     ? [['Name', p.name], ['Room', s.label], ['Date', d.label], ['Time', `${ampm(toMin(p.slots[0]))} – ${ampm(toMin(p.slots[p.slots.length-1]) + SLOT_MINUTES)}`]]
     : [['Name', p.name], ['Space', 'Open lounge'], ['When', 'Drop in any time, Tue or Wed, 8 AM – 4:30 PM']];
   $('#done').innerHTML = (confirmed
-    ? `<h2>You're booked.</h2>
+    ? `<h2>${p.slots.length ? "You're booked." : "You're on the list."}</h2>
     <p>Your confirmation is on its way to <strong>${esc(p.email)}</strong>. The lounge and roof terrace are open all day.</p>`
     : `<h2>Thank you.</h2>
     <p>We've received your request. Look for a confirmation from us at <strong>${esc(p.email)}</strong> within 24 hours. In the meantime, the lounge and roof terrace are open all day.</p>`) + `
