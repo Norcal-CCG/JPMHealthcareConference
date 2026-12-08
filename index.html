@@ -66,6 +66,14 @@ input:focus-visible,textarea:focus-visible,.opt input:focus-visible+span,.slot i
 .lb[hidden]{display:none}
 .lb-box{position:absolute;left:50%;transform:translateX(-50%);width:min(920px,calc(100% - 24px));background:#111;border-radius:8px;overflow:hidden;box-shadow:0 20px 60px -20px rgba(0,0,0,.6)}
 .lb-box img{display:block;width:100%;max-height:70vh;object-fit:contain;background:#111} /* real limit set by fitLightbox() */
+/* Click the left or right quarter of the photo to go back / forward */
+.lb-stage{position:relative}
+.lb .lb-zone{position:absolute;top:0;bottom:0;width:25%;min-width:0;min-height:0;padding:0;border:0;border-radius:0;background:transparent;cursor:pointer;display:flex;align-items:center;opacity:.0;transition:opacity .15s}
+.lb .lb-zone.prev{left:0;justify-content:flex-start;background:linear-gradient(90deg,rgba(0,0,0,.45),transparent)}
+.lb .lb-zone.next{right:0;justify-content:flex-end;background:linear-gradient(270deg,rgba(0,0,0,.45),transparent)}
+.lb .lb-zone i{font:400 44px/1 var(--sans);color:#fff;padding:0 16px;font-style:normal;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.lb .lb-zone:hover{opacity:1;background-color:transparent}
+@media (hover:none){.lb .lb-zone{opacity:.55}}
 .lb-cap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 16px;background:#212934;color:#fff;font:600 15px var(--sans)}
 .lb-cap small{color:#c3c4c7;font:400 14px var(--serif);margin-left:4px}
 .lb-cap .sp{flex:1}
@@ -226,7 +234,11 @@ button:focus-visible{outline:3px solid var(--peri);outline-offset:2px}
 
 <div class="lb" id="lb" hidden>
   <div class="lb-box" id="lbBox" role="dialog" aria-modal="true" aria-label="Room photo">
-    <img id="lbImg" alt="">
+    <div class="lb-stage">
+      <img id="lbImg" alt="">
+      <button type="button" class="lb-zone prev" id="lbZonePrev" aria-label="Previous photo" tabindex="-1"><i>‹</i></button>
+      <button type="button" class="lb-zone next" id="lbZoneNext" aria-label="Next photo" tabindex="-1"><i>›</i></button>
+    </div>
     <div class="lb-cap"><span id="lbCap"></span><span class="sp"></span>
       <button type="button" id="lbPrev" aria-label="Previous photo">‹</button>
       <button type="button" id="lbNext" aria-label="Next photo">›</button>
@@ -541,8 +553,8 @@ function closeLightbox() {
 document.addEventListener('click', e => {
   const t = e.target.closest('.thumb');
   if (t) { e.preventDefault(); e.stopPropagation(); openLightbox(t.dataset.lb, t); return; }
-  if (e.target.id === 'lbPrev') return stepLightbox(-1);
-  if (e.target.id === 'lbNext') return stepLightbox(1);
+  if (e.target.closest('#lbPrev, #lbZonePrev')) return stepLightbox(-1);
+  if (e.target.closest('#lbNext, #lbZoneNext')) return stepLightbox(1);
   if (e.target.id === 'lbClose' || e.target.id === 'lb') closeLightbox();
 }, true);
 document.addEventListener('keydown', e => {
