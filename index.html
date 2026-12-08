@@ -65,7 +65,7 @@ input:focus-visible,textarea:focus-visible,.opt input:focus-visible+span,.slot i
 .lb{position:absolute;left:0;top:0;width:100%;z-index:50;background:rgba(22,28,36,.82)}
 .lb[hidden]{display:none}
 .lb-box{position:absolute;left:50%;transform:translateX(-50%);width:min(920px,calc(100% - 24px));background:#111;border-radius:8px;overflow:hidden;box-shadow:0 20px 60px -20px rgba(0,0,0,.6)}
-.lb-box img{display:block;width:100%;max-height:72vh;object-fit:contain;background:#111}
+.lb-box img{display:block;width:100%;max-height:70vh;object-fit:contain;background:#111} /* real limit set by fitLightbox() */
 .lb-cap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 16px;background:#212934;color:#fff;font:600 15px var(--sans)}
 .lb-cap small{color:#c3c4c7;font:400 14px var(--serif);margin-left:4px}
 .lb-cap .sp{flex:1}
@@ -475,11 +475,33 @@ function openLightbox(id, opener) {
   lb.style.height = document.documentElement.scrollHeight + 'px';
   // Put the photo just above the thumbnail that was clicked, so it opens where the person is looking
   const top = opener.getBoundingClientRect().top + window.scrollY;
+  lbAnchor = top;
   showLightbox();
-  const box = $('#lbBox');
-  box.style.top = Math.max(12, Math.min(top - 140, document.documentElement.scrollHeight - box.offsetHeight - 12)) + 'px';
-  box.scrollIntoView({block: 'center', behavior: 'smooth'});
+  fitLightbox('center');
+  if (parent !== window) parent.postMessage({type: 'jpm-reserve-need-viewport'}, '*'); // ask for the page's real screen height
   $('#lbClose').focus({preventScroll: true});
+}
+
+// Keep photo + caption + arrows inside the visitor's screen. Inside the iframe, 100vh would be
+// the whole (tall) iframe, so the embed snippet tells us the page's real viewport height.
+let parentVH = 0, lbAnchor = 0;
+addEventListener('message', e => {
+  if (e.source !== parent || !e.data || e.data.type !== 'jpm-parent-viewport') return;
+  parentVH = +e.data.height || 0;
+  if (!$('#lb').hidden) fitLightbox('center');
+});
+function screenH() {
+  if (parent === window) return window.innerHeight;
+  // Fallback if the embed snippet hasn't sent a height: estimate from the device screen
+  return parentVH || Math.min(window.innerHeight, (screen.availHeight || 800) - 140);
+}
+// scroll: 'center' when opening; 'nearest' when the photo changes, so a taller photo nudges back into view
+function fitLightbox(scroll) {
+  const box = $('#lbBox'), cap = box.querySelector('.lb-cap');
+  const margin = 24;
+  $('#lbImg').style.maxHeight = Math.max(140, screenH() - cap.offsetHeight - margin * 2) + 'px';
+  box.style.top = Math.max(12, Math.min(lbAnchor - 140, document.documentElement.scrollHeight - box.offsetHeight - 12)) + 'px';
+  if (scroll) box.scrollIntoView({block: scroll, behavior: scroll === 'center' ? 'smooth' : 'auto'});
 }
 function showLightbox() {
   const p = PHOTOS[lbIndex], s = p.space;
@@ -508,7 +530,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowLeft') stepLightbox(-1);
   else if (e.key === 'ArrowRight') stepLightbox(1);
 });
-$('#lbImg').addEventListener('load', () => { postHeight(); });
+$('#lbImg').addEventListener('load', () => { if (!$('#lb').hidden) fitLightbox('nearest'); postHeight(); });
 
 /* ----- iframe auto-height ----- */
 function postHeight() {
