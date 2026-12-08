@@ -33,26 +33,48 @@ Add `?bare` to the URL to show only the form card, without the dark header and c
 
 ## 3. Embed in WordPress (Avada Code Block)
 
+This snippet makes the iframe span the full browser width, even inside a narrower Avada container. It also resizes the iframe to fit the form.
+
 ```html
-<iframe id="jpm-reserve"
-  src="https://YOURNAME.github.io/jpm-reserve/"
-  title="Reserve your space at the J.P. Morgan Healthcare Conference"
-  style="width:100%;border:0;min-height:1400px;display:block"
-  loading="lazy"></iframe>
+<div id="jpm-reserve-wrap">
+  <iframe id="jpm-reserve"
+    src="https://norcal-ccg.github.io/JPMHealthcareConference/"
+    title="Reserve your space at the J.P. Morgan Healthcare Conference"
+    style="display:block;width:100vw;max-width:none;border:0;height:1600px;margin-left:calc(50% - 50vw)"></iframe>
+</div>
 <script>
 (function () {
   var f = document.getElementById('jpm-reserve');
-  var ORIGIN = 'https://YOURNAME.github.io';
+  var wrap = document.getElementById('jpm-reserve-wrap');
+  // Full bleed: match the viewport width (minus scrollbar) and line up with the left edge
+  function bleed() {
+    var w = document.documentElement.clientWidth;
+    f.style.width = w + 'px';
+    f.style.marginLeft = (-wrap.getBoundingClientRect().left) + 'px';
+  }
+  bleed();
+  window.addEventListener('resize', bleed);
+  window.addEventListener('load', bleed);
+  // Tell the form how tall the visitor's screen is (keeps the photo lightbox on screen)
+  function sendViewport() {
+    f.contentWindow.postMessage({ type: 'jpm-parent-viewport', height: window.innerHeight }, 'https://norcal-ccg.github.io');
+  }
+  f.addEventListener('load', sendViewport);
+  window.addEventListener('resize', sendViewport);
   window.addEventListener('message', function (e) {
-    if (e.origin !== ORIGIN || !e.data) return;
+    if (e.origin !== 'https://norcal-ccg.github.io' || !e.data) return;
     if (e.data.type === 'jpm-reserve-height') f.style.height = e.data.height + 'px';
     if (e.data.type === 'jpm-reserve-scroll') f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (e.data.type === 'jpm-reserve-need-viewport') sendViewport();
   });
 })();
 </script>
 ```
 
-The iframe resizes itself to fit the form, so there's no inner scrollbar. After someone submits, the page scrolls back up to the thank-you message.
+Tips:
+- Put the Code Block in a container with **no top padding** so the hero sits right under the site header.
+- If the Avada container itself is set to **100% Width** (Container settings → Design → Interior Content Width, which needs the 100% Width page template), the snippet still works. It just has nothing extra to stretch.
+- Add `?bare` to the iframe address to drop the hero and footer and show only the form card.
 
 ## How the booking rules work
 
@@ -64,16 +86,34 @@ The iframe resizes itself to fit the form, so there's no inner scrollbar. After 
 - To send a confirmation, click a row, then choose **Reservations → Send confirmation for selected row**. You'll see a preview of the brief's email template first. Sending marks the row Confirmed and adds a timestamp.
 - The RSVP # column numbers requests in the order they arrive. Use it to track the first 100 for the amenity credit.
 
+## Settings tab (no code needed)
+
+`setup` creates a **Settings** tab with two things:
+
+- **Auto-confirm new requests** (checkbox, off by default).
+  - Off: requests come in as Pending, and the team sends confirmations from the Reservations menu.
+  - On: requests start as Confirmed and the confirmation email goes out right away. The form's fine print and thank-you screen change to match automatically.
+  - You can switch this from the Settings tab or from the check-in page.
+- **Team emails** (from row 5 down, one per row, capitalization doesn't matter). Only these people can sign in to the check-in page. It starts with the addresses in `NOTIFY_EMAILS`. Add Zoë here when you're ready. Removing someone signs them out right away.
+
 ## Team view and day-of check-in
 
-1. In Apps Script, click **+ → HTML**, name the file `Checkin`, and paste in `Checkin.html`.
-2. Run **Set up / repair sheet**. This adds the **Checked in** column.
-3. Publish a new version: **Deploy → Manage deployments → Edit → New version**.
-4. In the sheet, open **Reservations → Show check-in link** and share that link with the event team. No Google account is needed to use it.
+The check-in page is `Checkin.html` in the GitHub repo:
+https://norcal-ccg.github.io/JPMHealthcareConference/Checkin
+It talks to the same Apps Script web app as the form. Apps Script doesn't need its own `Checkin` HTML file, so delete it there if you added one.
 
-The page shows bookings by day, with search and filters. It has live counts and one-tap check-in (tap again to undo). Upcoming meetings get a "Now" tag, and phone numbers are tap-to-call. It refreshes every 30 seconds, so several people can check guests in at once. Declined and Cancelled requests are hidden.
+**Signing in:** a team member enters their email and gets a 6-digit code by email. The code works for 10 minutes and allows 5 tries. After that they stay signed in on that device for 7 days (`LOGIN_DAYS`). Only emails on the Settings tab get a code. Anyone else sees the same "a code is on its way" message, but no email is sent. Each address can request one code per minute. Removing someone from the Settings list signs them out right away. **Reservations → Sign everyone out of check-in** ends every session.
 
-Anyone with the link can see guest details. If it gets shared too widely, use **Reservations → Reset check-in link** to replace it.
+**On the page (team portal):** both days are stacked, today first on an event day, and any row whose date can't be read shows under "Other." Counts include how many requests need review. Each booking has actions:
+- **Pending:** Approve (with or without the confirmation email), or Decline (with or without a polite decline email)
+- **Confirmed:** Send/resend the confirmation, or Cancel the booking (with or without an email)
+- **Declined/Cancelled:** Restore to Pending. This is blocked if someone else has since booked that time.
+
+Every action asks for a second tap first, and the sheet records who did what in the **Reviewed by** column. Filters: Needs review, Meeting rooms, Lounge, Not checked in, and Declined/cancelled. **Download CSV** saves every booking with contact details, opens in Excel, and includes declined and cancelled rows. Check-in, the auto-confirm switch and 30-second refresh work as before.
+
+## Privacy statement
+
+The form has a collapsible "Privacy and cookies" section under the fine print. It links to the Healthpeak Privacy Policy and the CBRE Global Privacy and Cookie Notice, and it names Zoë as the contact for data requests. It's boilerplate, so have Healthpeak or CBRE legal or marketing review it before launch. You'll find it in `index.html` under `class="privacy"`.
 
 ## Keep in sync
 
