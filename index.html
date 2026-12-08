@@ -145,7 +145,7 @@ button:focus-visible{outline:3px solid var(--peri);outline-offset:2px}
       <p class="kicker">Reserve your space at the J.P. Morgan Healthcare Conference</p>
       <h1>Heading to the J.P. Morgan Healthcare Conference?</h1>
       <p>CBRE's Life Science Practice and Healthpeak are opening a dedicated space for our partners attending the J.P. Morgan Healthcare Conference in San Francisco.</p>
-      <p>We hope you can join us at the MillerKnoll showroom at 23 Geary Street on the 9th floor. Book a private meeting room, grab a coffee in the lounge, or step out to the roof terrace between sessions. Breakfast, coffee, lite bites, and Wi-Fi will be on hand all day.</p>
+      <p>We hope you can join us at the MillerKnoll showroom at 23 Geary Street on the 9th floor. Book a private meeting room, grab a coffee in the lounge, or step out to the roof terrace between sessions. Breakfast, coffee, light bites, and Wi-Fi will be on hand all day.</p>
     </div>
     <dl class="ww">
       <dt>When</dt>
@@ -256,7 +256,11 @@ const DATES = [
 const SPACES = [
   {id:'small',     label:'Small meeting room', cap:7,  type:'room',   img:'https://healthpeakbayarea.com/wp-content/uploads/2026/12/Private-room.png'},
   {id:'boardroom', label:'Boardroom',          cap:16, type:'room',   img:'https://healthpeakbayarea.com/wp-content/uploads/2026/12/Conference-room.png'},
-  {id:'lounge',    label:'Open lounge',        cap:10, type:'lounge', img:'https://healthpeakbayarea.com/wp-content/uploads/2026/12/open-lounge.png'}
+  {id:'lounge',    label:'Open lounge',        cap:10, type:'lounge', img:'https://healthpeakbayarea.com/wp-content/uploads/2026/12/open-lounge.png',
+   // extra photos shown in the lightbox after the main one
+   more:['https://healthpeakbayarea.com/wp-content/uploads/2026/12/IMG_8199-1-scaled.jpeg',
+         'https://healthpeakbayarea.com/wp-content/uploads/2026/12/IMG_8202-scaled.jpeg',
+         'https://healthpeakbayarea.com/wp-content/uploads/2026/12/IMG_8203-scaled.jpeg']}
 ];
 const FIRST_SLOT = '08:00', LAST_SLOT_ENDS = '16:30', SLOT_MINUTES = 30, MAX_SLOTS = 2;
 const REFRESH_MS = 60000;
@@ -460,9 +464,11 @@ $('#done').addEventListener('click', e => {
 });
 
 /* ----- Photo lightbox ----- */
+// Every photo in one strip: each space's main photo, then any extras ("more")
+const PHOTOS = SPACES.flatMap(s => [s.img].concat(s.more || []).map((src, i, all) => ({space: s, src, n: i + 1, of: all.length})));
 let lbIndex = 0, lbOpener = null;
 function openLightbox(id, opener) {
-  lbIndex = Math.max(0, SPACES.findIndex(s => s.id === id));
+  lbIndex = Math.max(0, PHOTOS.findIndex(p => p.space.id === id));
   lbOpener = opener;
   const lb = $('#lb');
   lb.hidden = false;
@@ -476,12 +482,14 @@ function openLightbox(id, opener) {
   $('#lbClose').focus({preventScroll: true});
 }
 function showLightbox() {
-  const s = SPACES[lbIndex];
-  $('#lbImg').src = s.img;
-  $('#lbImg').alt = 'Photo of the ' + s.label.toLowerCase();
-  $('#lbCap').innerHTML = esc(s.label) + (s.type === 'room' ? `<small>Up to ${s.cap} people</small>` : '<small>Drop in any time</small>');
+  const p = PHOTOS[lbIndex], s = p.space;
+  $('#lbImg').src = p.src;
+  $('#lbImg').alt = 'Photo of the ' + s.label.toLowerCase() + (p.of > 1 ? ' (' + p.n + ' of ' + p.of + ')' : '');
+  $('#lbCap').innerHTML = esc(s.label) + (s.type === 'room' ? `<small>Up to ${s.cap} people</small>` : '<small>Drop in any time</small>') +
+    (p.of > 1 ? `<small>· Photo ${p.n} of ${p.of}</small>` : '');
+  const next = PHOTOS[(lbIndex + 1) % PHOTOS.length]; (new Image()).src = next.src; // preload the next photo
 }
-function stepLightbox(d) { lbIndex = (lbIndex + d + SPACES.length) % SPACES.length; showLightbox(); }
+function stepLightbox(d) { lbIndex = (lbIndex + d + PHOTOS.length) % PHOTOS.length; showLightbox(); }
 function closeLightbox() {
   if ($('#lb').hidden) return;
   $('#lb').hidden = true;
