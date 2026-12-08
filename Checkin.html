@@ -56,6 +56,7 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--gold-i
 .act small{display:block;font-size:12px;color:var(--ok);margin-top:4px}
 .empty{text-align:center;color:var(--mute);padding:40px 0}
 .me{font-size:13px;color:#c3c4c7}
+.auto + .auto{margin-top:-4px}
 .auto{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin-bottom:12px;font-size:14px}
 .auto b{font-size:15px}
 .auto span{color:var(--mute);flex:1 1 260px}
@@ -180,6 +181,7 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--gold-i
 
 <div class="wrap" id="app" hidden>
   <div class="auto"><b>Auto-confirm new requests</b><button class="switch" id="auto" role="switch" aria-checked="false" aria-label="Auto-confirm new requests"></button><span id="autoText"></span></div>
+  <div class="auto"><b>Auto-confirm lounge RSVPs</b><button class="switch" id="autoLounge" role="switch" aria-checked="false" aria-label="Auto-confirm lounge RSVPs"></button><span id="autoLoungeText"></span></div>
   <div class="stats" id="stats"></div>
   <div class="tools">
     <input type="search" id="q" placeholder="Search name or email" autocomplete="off" aria-label="Search bookings">
@@ -319,9 +321,15 @@ function slotMin(k) { const m = /^(\d{1,2}):(\d{2})/.exec(k || ''); return m ? +
 
 function render() {
   $('#auto').setAttribute('aria-checked', !!data.autoConfirm);
-  $('#autoText').textContent = data.autoConfirm
-    ? 'On: new requests are confirmed and emailed right away.'
-    : 'Off: room requests come in as Pending for review.' + (data.autoConfirmLounge ? ' Lounge RSVPs are always confirmed right away.' : '');
+  $('#autoLounge').setAttribute('aria-checked', !!data.autoConfirmLounge);
+  if (armed !== 'all') $('#autoText').textContent = data.autoConfirm
+    ? 'On: all new requests (rooms and lounge) are confirmed and emailed right away.'
+    : 'Off: room requests come in as Pending for review.';
+  if (armed !== 'lounge') $('#autoLoungeText').textContent = data.autoConfirm
+    ? 'Covered by the switch above while it\u2019s on.'
+    : data.autoConfirmLounge
+      ? 'On: lounge RSVPs are confirmed and emailed right away.'
+      : 'Off: lounge RSVPs come in as Pending for review.';
 
   const isRoom = r => r['Request'] === 'Meeting room' || !!r['Slots'];
   const isOff = r => HIDDEN.includes(r['Status']);
@@ -593,21 +601,29 @@ document.addEventListener('click', e => {
     window.scrollTo({top: Math.max(0, top), behavior: 'smooth'});
     return;
   }
-  if (e.target.closest('#auto')) {
-    const on = !data.autoConfirm;
-    if (!armed) {  // first tap asks, second tap within 6 s confirms
-      armed = true;
-      $('#autoText').innerHTML = '<strong>' + (on
-        ? 'Tap again to turn ON: new requests will be confirmed and emailed with no review.'
-        : 'Tap again to turn OFF: new requests will come in as Pending for review.') + '</strong>';
+  const sw = e.target.closest('#auto, #autoLounge');
+  if (sw) {
+    const key = sw.id === 'auto' ? 'all' : 'lounge';
+    const field = key === 'all' ? 'autoConfirm' : 'autoConfirmLounge';
+    const textEl = key === 'all' ? '#autoText' : '#autoLoungeText';
+    const on = !data[field];
+    if (armed !== key) {  // first tap asks, second tap within 6 s confirms
+      armed = key; clearTimeout(armTimer);
+      const msg = key === 'all'
+        ? (on ? 'Tap again to turn ON: every new request will be confirmed and emailed with no review.'
+              : 'Tap again to turn OFF: room requests will come in as Pending for review.')
+        : (on ? 'Tap again to turn ON: lounge RSVPs will be confirmed and emailed with no review.'
+              : 'Tap again to turn OFF: lounge RSVPs will come in as Pending for review.');
+      render();
+      $(textEl).innerHTML = '<strong>' + msg + '</strong>';
       armTimer = setTimeout(() => { armed = false; render(); }, 6000);
       return;
     }
     armed = false; clearTimeout(armTimer);
-    data.autoConfirm = on; busy++; render();
-    api({action: 'setAuto', token: session.token, on})
-      .then(j => { busy--; data.autoConfirm = j.autoConfirm; render(); })
-      .catch(err => { busy--; if (data) { data.autoConfirm = !on; render(); } toast('Didn’t save: ' + err.message); });
+    data[field] = on; busy++; render();
+    api({action: key === 'all' ? 'setAuto' : 'setAutoLounge', token: session.token, on})
+      .then(j => { busy--; data[field] = j[field]; render(); toast((key === 'all' ? 'Auto-confirm ' : 'Lounge auto-confirm ') + (on ? 'on.' : 'off.'), true); })
+      .catch(err => { busy--; if (data) { data[field] = !on; render(); } toast('Didn’t save: ' + err.message); });
     return;
   }
   if (e.target.id === 'csv') { if (data) downloadCsv(); return; }
