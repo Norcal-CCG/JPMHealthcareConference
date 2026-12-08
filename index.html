@@ -476,6 +476,7 @@ function openLightbox(id, opener) {
   // Put the photo just above the thumbnail that was clicked, so it opens where the person is looking
   const top = opener.getBoundingClientRect().top + window.scrollY;
   lbAnchor = top;
+  measurePhotos();
   showLightbox();
   fitLightbox('center');
   if (parent !== window) parent.postMessage({type: 'jpm-reserve-need-viewport'}, '*'); // ask for the page's real screen height
@@ -485,6 +486,21 @@ function openLightbox(id, opener) {
 // Keep photo + caption + arrows inside the visitor's screen. Inside the iframe, 100vh would be
 // the whole (tall) iframe, so the embed snippet tells us the page's real viewport height.
 let parentVH = 0, lbAnchor = 0;
+let stripRatio = 0; // height ÷ width of the shortest landscape photo, measured on first open
+function measurePhotos() {
+  if (measurePhotos.started) return;
+  measurePhotos.started = true;
+  PHOTOS.forEach(p => {
+    const im = new Image();
+    im.onload = () => {
+      if (im.naturalWidth <= im.naturalHeight) return; // only landscape photos set the height
+      const r = im.naturalHeight / im.naturalWidth;
+      if (!stripRatio || r < stripRatio) { stripRatio = r; if (!$('#lb').hidden) fitLightbox('nearest'); }
+    };
+    im.src = p.src;
+  });
+}
+addEventListener('resize', () => { if (!$('#lb').hidden) fitLightbox('nearest'); });
 addEventListener('message', e => {
   if (e.source !== parent || !e.data || e.data.type !== 'jpm-parent-viewport') return;
   parentVH = +e.data.height || 0;
@@ -499,7 +515,12 @@ function screenH() {
 function fitLightbox(scroll) {
   const box = $('#lbBox'), cap = box.querySelector('.lb-cap');
   const margin = 24;
-  $('#lbImg').style.maxHeight = Math.max(140, screenH() - cap.offsetHeight - margin * 2) + 'px';
+  // Every photo gets the same height: the shortest landscape photo at this width,
+  // never taller than the screen allows. Portrait photos sit centered with side bars.
+  const fit = Math.max(140, screenH() - cap.offsetHeight - margin * 2);
+  const img = $('#lbImg');
+  img.style.maxHeight = 'none';
+  img.style.height = Math.round(Math.min(fit, box.clientWidth * (stripRatio || 2 / 3))) + 'px';
   box.style.top = Math.max(12, Math.min(lbAnchor - 140, document.documentElement.scrollHeight - box.offsetHeight - 12)) + 'px';
   if (scroll) box.scrollIntoView({block: scroll, behavior: scroll === 'center' ? 'smooth' : 'auto'});
 }
